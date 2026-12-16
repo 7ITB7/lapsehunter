@@ -2,222 +2,308 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<meta name="description" content="Sweep forgotten US patents and rank the ones one person could build today.">
+<meta name="theme-color" content="#0f2622">
+<meta name="description" content="Find forgotten US patent filings that were too early for their time and are easy to build now.">
 <title>LapseHunter</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%230d1f30'/%3E%3Crect x='10' y='20' width='44' height='24' rx='3' fill='none' stroke='%23d9534a' stroke-width='5' transform='rotate(-12 32 32)'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f2622'/%3E%3Cpath d='M10 40H54' stroke='%237f9fbe' stroke-width='4'/%3E%3Cpath d='M18 30v20' stroke='%237f9fbe' stroke-width='5'/%3E%3Cpath d='M46 22v28' stroke='%23cba04a' stroke-width='6'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Spectral:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bp-deep:#0d1f30;
-    --bp-panel:#122a40;
-    --bp-line:#2a4a66;
-    --bp-cyan:#7fd1e8;
-    --bp-cyan-dim:#5a93ad;
-    --paper:#e9eff3;
-    --ink:#1a2530;
-    --ink-soft:#33414e;
-    --ink-dim:#5a6b7a;
-    --stamp:#d9534a;
-    --amber:#e0a458;
-    --mono:ui-monospace,'Cascadia Mono','Roboto Mono',Menlo,monospace;
-    --serif:'Times New Roman',Times,Georgia,serif;
-    --sans:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+    --ground:#0f2622; --ground-2:#15332e; --ground-3:#1b3f39; --line:#2b4c45;
+    --text:#e7ebe3; --dim:#a3b6ae; --faint:#7a918a;
+    --vellum:#f0f2ea; --vellum-2:#e3e7db; --rule:#c9d0c1;
+    --graphite:#22292a; --graphite-2:#4b5553; --graphite-3:#6c7673;
+    --brass:#cba04a; --brass-hi:#dfb763; --brass-ink:#7a5b17;
+    --cyan:#7f9fbe; --cyan-ink:#3f5f80;
+    --seal:#b0443a; --ok:#3f7a57; --ok-bg:#dfeadf;
+    --ui:'Public Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+    --serif:'Spectral',Georgia,'Times New Roman',serif;
+    --r-sheet:3px; --r-ctl:10px;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html{-webkit-text-size-adjust:100%}
-  body{
-    background:var(--bp-deep);
-    background-image:linear-gradient(var(--bp-line) 1px,transparent 1px),linear-gradient(90deg,var(--bp-line) 1px,transparent 1px);
-    background-size:36px 36px;
-    background-attachment:fixed;
-    color:var(--paper);
-    font-family:var(--sans);
-    min-height:100vh;
-    padding-bottom:80px;
-  }
-  header{
-    position:sticky;top:0;z-index:20;
-    background:rgba(13,31,48,.96);
-    border-bottom:2px solid var(--bp-cyan-dim);
-    padding:12px 16px;
-  }
-  .brand{display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:760px;margin:0 auto}
-  .brand h1{font-family:var(--mono);font-size:1.15rem;letter-spacing:.12em;color:var(--bp-cyan);font-weight:600}
-  .brand small{font-family:var(--mono);font-size:.6rem;letter-spacing:.16em;color:var(--bp-cyan-dim);text-transform:uppercase}
-  .spend{margin-left:auto;font-family:var(--mono);font-size:.62rem;letter-spacing:.08em;color:var(--amber);border:1px solid #5a4a2a;border-radius:10px;padding:3px 9px;white-space:nowrap}
-  main{max-width:760px;margin:0 auto;padding:14px 16px}
+  body{background:var(--ground);color:var(--text);font-family:var(--ui);font-size:16px;line-height:1.5;min-height:100vh;padding-bottom:calc(84px + env(safe-area-inset-bottom));font-variant-numeric:tabular-nums}
+  button,input,select,textarea{font:inherit;color:inherit}
+  a{color:inherit}
+  :focus-visible{outline:2px solid var(--brass-hi);outline-offset:2px}
 
-  nav{position:fixed;bottom:0;left:0;right:0;z-index:30;display:flex;background:#0a1826;border-top:2px solid var(--bp-cyan-dim)}
-  nav button{flex:1;padding:13px 4px 16px;background:none;border:none;color:var(--bp-cyan-dim);font-family:var(--mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
-  nav button.active{color:var(--bp-cyan);background:var(--bp-panel);border-top:2px solid var(--bp-cyan);margin-top:-2px}
+  header{position:sticky;top:0;z-index:20;background:rgba(15,38,34,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .brand{display:flex;align-items:center;gap:10px;max-width:720px;margin:0 auto;padding:12px 18px}
+  .brand svg{flex:none}
+  .brand h1{font-family:var(--serif);font-weight:600;font-size:1.3rem;letter-spacing:-.01em;line-height:1}
+  .brand h1 i{font-style:italic;font-weight:500;color:var(--brass)}
+  .spend{margin-left:auto;font-size:.78rem;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:4px 10px;white-space:nowrap}
+  .spend.hot{color:var(--brass-hi);border-color:var(--brass-ink)}
+  main{max-width:720px;margin:0 auto;padding:18px 18px 8px}
+
+  nav{position:fixed;bottom:0;left:0;right:0;z-index:30;display:flex;background:#0b1e1b;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+  nav button{flex:1;padding:12px 4px 14px;background:none;border:none;color:var(--faint);font-size:.82rem;font-weight:600;cursor:pointer;position:relative}
+  nav button.active{color:var(--text)}
+  nav button.active::before{content:'';position:absolute;top:-1px;left:28%;right:28%;height:3px;border-radius:0 0 3px 3px;background:var(--brass)}
   .tab{display:none}
   .tab.active{display:block}
 
-  .panel{background:var(--bp-panel);border:1px solid var(--bp-line);border-radius:6px;padding:14px;margin-bottom:14px}
-  .panel h2{font-family:var(--mono);font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--bp-cyan);margin-bottom:12px;border-bottom:1px dashed var(--bp-line);padding-bottom:8px}
-  .panel h2.sub{margin-top:20px}
-  label{display:block;font-family:var(--mono);font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--bp-cyan-dim);margin:10px 0 4px}
-  input[type=text],input[type=password],textarea,select{width:100%;padding:11px 12px;font-size:16px;background:#0a1826;color:var(--paper);border:1px solid var(--bp-line);border-radius:4px;font-family:var(--sans)}
-  input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--bp-cyan);outline-offset:1px}
-  .row{display:flex;gap:10px}
+  /* ---------- hero: dig by idea ---------- */
+  .hero{padding:6px 0 22px}
+  .hero h2{font-family:var(--serif);font-weight:500;font-size:clamp(1.85rem,7vw,2.6rem);line-height:1.08;letter-spacing:-.02em;max-width:15ch}
+  .hero p.lede{color:var(--dim);margin-top:10px;max-width:56ch;font-size:.95rem}
+  .wishbox{margin-top:16px;background:var(--ground-2);border:1px solid var(--line);border-radius:14px;padding:14px}
+  .wishbox textarea{background:transparent;border:none;padding:2px 2px 8px;font-family:var(--serif);font-size:1.15rem;line-height:1.4;min-height:3.2em;resize:vertical}
+  .wishbox textarea::placeholder{color:var(--faint);font-style:italic}
+  .wishbox textarea:focus-visible{outline:none}
+  .wishbox:focus-within{border-color:var(--brass-ink)}
+  .techlabel{font-size:.82rem;color:var(--dim);margin:10px 2px 6px}
+  .eraout{margin-top:14px;border-left:3px solid var(--cyan);padding:4px 0 4px 14px}
+  .eraout .note{font-family:var(--serif);font-style:italic;color:var(--text);font-size:1rem;line-height:1.45}
+  .eraout .chips{margin-top:10px}
+
+  /* ---------- panels and controls ---------- */
+  .panel{background:var(--ground-2);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+  .panel>h3,.sect{font-family:var(--serif);font-weight:600;font-size:1.2rem;letter-spacing:-.01em;margin-bottom:10px}
+  .panel>h3 small{font-family:var(--ui);font-weight:400;font-size:.82rem;color:var(--dim);margin-left:6px}
+  label{display:block;font-size:.84rem;font-weight:600;color:var(--dim);margin:14px 0 6px}
+  input[type=text],input[type=password],input[type=number],textarea,select{width:100%;padding:11px 12px;font-size:16px;background:#0c201d;color:var(--text);border:1px solid var(--line);border-radius:var(--r-ctl)}
+  textarea{line-height:1.45}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
   .row>*{flex:1}
-  .btn{display:inline-block;width:100%;margin-top:14px;padding:13px;background:var(--bp-cyan);color:#08141f;border:none;border-radius:4px;font-family:var(--mono);font-size:.8rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;padding:13px 16px;background:var(--brass);color:#1c1607;border:none;border-radius:var(--r-ctl);font-weight:700;font-size:.95rem;cursor:pointer;text-decoration:none;text-align:center}
+  .btn:hover{background:var(--brass-hi)}
   .btn:disabled{opacity:.45;cursor:default}
-  .btn.ghost{background:none;color:var(--bp-cyan);border:1px solid var(--bp-cyan-dim)}
-  .btn.small{width:auto;padding:9px 13px;font-size:.66rem;margin-top:0}
-  .btn.danger{background:none;color:var(--stamp);border:1px solid var(--stamp)}
-  .hint{font-size:.8rem;color:var(--bp-cyan-dim);line-height:1.5;margin-top:8px}
-  .hint a{color:var(--bp-cyan)}
-  .hint strong{color:var(--paper);font-weight:600}
-  .status{font-family:var(--mono);font-size:.72rem;color:var(--amber);margin-top:10px;min-height:1.1em;word-break:break-word;line-height:1.55}
-  label.check{display:flex;align-items:center;gap:9px;margin-top:12px;font-family:var(--sans);text-transform:none;letter-spacing:0;font-size:.86rem;color:var(--paper);cursor:pointer;line-height:1.35}
-  .check input{width:20px;height:20px;flex:none;accent-color:var(--bp-cyan)}
-  .estimate{font-family:var(--mono);font-size:.68rem;color:var(--bp-cyan);margin-top:8px;letter-spacing:.04em}
-
-  .seg{display:flex;border:1px solid var(--bp-line);border-radius:4px;overflow:hidden}
-  .seg button{flex:1;padding:12px 4px;background:#0a1826;color:var(--bp-cyan-dim);border:none;border-right:1px solid var(--bp-line);font-family:var(--mono);font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;line-height:1.3}
-  .seg button:last-child{border-right:none}
-  .seg button.on{background:var(--bp-cyan);color:#08141f;font-weight:700}
-  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
-  .chip{padding:8px 11px;border:1px solid var(--bp-line);background:#0a1826;color:var(--bp-cyan-dim);border-radius:16px;font-size:.78rem;cursor:pointer;font-family:var(--sans)}
-  .chip.on{border-color:var(--bp-cyan);color:var(--bp-cyan);background:#12384f}
-  .bar{height:4px;background:#0a1826;border-radius:2px;margin-top:12px;overflow:hidden}
-  .bar i{display:block;height:100%;width:0;background:var(--bp-cyan);transition:width .25s}
+  .btn.ghost{background:none;color:var(--text);border:1px solid var(--line)}
+  .btn.ghost:hover{border-color:var(--dim);background:rgba(255,255,255,.03)}
+  .btn.small{width:auto;padding:9px 14px;font-size:.85rem;margin-top:0}
+  .btn.danger{background:none;color:#e48b80;border:1px solid #6b3a34}
+  .btn .spark{font-size:.9em;opacity:.85}
+  .hint{font-size:.86rem;color:var(--dim);line-height:1.55;margin-top:10px}
+  .hint a{color:var(--text)}
+  .hint strong{color:var(--text);font-weight:600}
+  .status{font-size:.86rem;color:var(--brass-hi);margin-top:10px;min-height:1.2em;word-break:break-word;line-height:1.5}
+  label.check{display:flex;align-items:flex-start;gap:10px;margin-top:14px;font-weight:400;font-size:.92rem;color:var(--text);cursor:pointer;line-height:1.4}
+  .check input{width:20px;height:20px;flex:none;accent-color:var(--brass);margin-top:1px}
+  .estimate{font-size:.84rem;color:var(--dim);margin-top:8px}
+  .seg{display:flex;background:#0c201d;border:1px solid var(--line);border-radius:var(--r-ctl);padding:3px;gap:3px}
+  .seg button{flex:1;padding:10px 4px;background:none;color:var(--dim);border:none;border-radius:8px;font-size:.86rem;font-weight:600;cursor:pointer;line-height:1.25}
+  .seg button.on{background:var(--ground-3);color:var(--text);box-shadow:inset 0 0 0 1px var(--line)}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chip{padding:8px 12px;border:1px solid var(--line);background:transparent;color:var(--dim);border-radius:999px;font-size:.86rem;cursor:pointer;line-height:1.2}
+  .chip.on{border-color:var(--brass-ink);color:var(--text);background:rgba(203,160,74,.14)}
+  .chip.then{border-color:#3d5a72;color:#c9d9e8;background:rgba(127,159,190,.12)}
+  .chip.then.off{opacity:.45;text-decoration:line-through}
+  details.more{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+  details.more>summary{cursor:pointer;font-weight:600;font-size:.92rem;padding:4px 0;list-style:none;display:flex;align-items:center;gap:8px}
+  details.more>summary::-webkit-details-marker{display:none}
+  details.more>summary::before{content:'+';display:inline-grid;place-items:center;width:20px;height:20px;border:1px solid var(--line);border-radius:6px;font-weight:400;color:var(--dim)}
+  details.more[open]>summary::before{content:'\2212'}
+  details.more>summary span{color:var(--dim);font-weight:400}
+  .bar{height:3px;background:#0c201d;border-radius:2px;margin-top:14px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:var(--brass);transition:width .25s}
   @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+  .counter{font-size:.84rem;color:var(--dim);margin:6px 2px 12px}
+  .empty{text-align:center;padding:34px 18px;color:var(--dim);border:1px dashed var(--line);border-radius:14px;font-size:.95rem;line-height:1.6}
+  .empty b{display:block;font-family:var(--serif);font-weight:500;font-size:1.2rem;color:var(--text);margin-bottom:4px}
 
-  /* ---------- patent cards ---------- */
-  .patent{position:relative;background:var(--paper);color:var(--ink);border-radius:3px;padding:16px 14px 14px;margin-bottom:16px;box-shadow:0 3px 0 rgba(0,0,0,.35);overflow:hidden}
-  .pno{font-family:var(--mono);font-size:.62rem;letter-spacing:.1em;color:var(--ink-dim);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
-  .patent h3{font-family:var(--serif);font-size:1.1rem;line-height:1.3;font-weight:700;margin:8px 0 6px;padding-right:100px}
-  .stamp{position:absolute;top:40px;right:-6px;transform:rotate(10deg);font-family:var(--mono);font-size:.58rem;font-weight:700;letter-spacing:.16em;color:var(--stamp);border:2px solid var(--stamp);border-radius:3px;padding:3px 8px;opacity:.88;background:rgba(233,239,243,.75);max-width:120px;text-align:center}
-  .stamp.verify{color:#8a7a2b;border-color:#8a7a2b}
-  .tag{display:inline-block;font-family:var(--mono);font-size:.58rem;letter-spacing:.08em;text-transform:uppercase;border:1px solid #8fa3b3;border-radius:2px;padding:2px 6px;margin:0 6px 4px 0;color:var(--ink-soft)}
-  .tag.solo{border-color:#3e8a5f;color:#2e6a49}
-  .tag.path{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-  .statusnote{font-size:.76rem;color:var(--ink-dim);line-height:1.4;margin:2px 0 4px}
+  /* ---------- patent sheets ---------- */
+  .patent{position:relative;background:var(--vellum);color:var(--graphite);border-radius:var(--r-sheet);padding:16px 16px 14px;margin-bottom:18px;box-shadow:0 1px 0 rgba(255,255,255,.05),0 10px 24px -14px rgba(0,0,0,.7)}
+  .pno{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.78rem;color:var(--graphite-3)}
+  .patent h3{font-family:var(--serif);font-weight:600;font-size:1.28rem;line-height:1.22;letter-spacing:-.01em;margin:8px 0 8px;padding-right:96px;text-wrap:balance}
+  .stamp{position:absolute;top:34px;right:12px;transform:rotate(6deg);font-size:.68rem;font-weight:700;letter-spacing:.04em;color:var(--seal);border:2px solid var(--seal);border-radius:4px;padding:3px 7px;max-width:96px;text-align:center;line-height:1.2;mix-blend-mode:multiply;opacity:.9}
+  .stamp.verify{color:#8a6a1c;border-color:#b08a2e}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+  .tag{display:inline-block;font-size:.76rem;border:1px solid var(--rule);border-radius:999px;padding:2px 9px;color:var(--graphite-2)}
+  .tag.solo{border-color:#9cc3a9;color:#2e6a49;background:var(--ok-bg)}
+  .tag.path{background:var(--graphite);color:var(--vellum);border-color:var(--graphite)}
+  .statusnote{font-size:.84rem;color:var(--graphite-2);line-height:1.45;margin:4px 0}
   .statusnote.warn{color:#7a5a12}
-  .scoreline{display:flex;align-items:center;gap:10px;margin:8px 0 2px}
-  .scorebox{font-family:var(--mono);font-weight:700;font-size:1.15rem;border:2px solid var(--amber);color:#8a6420;border-radius:3px;padding:2px 10px}
-  .scorebox.hi{border-color:#3e8a5f;color:#2e6a49}
-  .scorebox.lo{border-color:#a0a8ae;color:#6b757d}
-  .scorelabel{font-family:var(--mono);font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-dim)}
-  .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 6px}
-  .metrics div{border:1px solid #b6c4cf;border-radius:3px;padding:4px 2px;text-align:center;font-family:var(--mono);font-size:.55rem;color:var(--ink-dim);letter-spacing:.06em;text-transform:uppercase}
-  .metrics b{display:block;font-size:.95rem;color:var(--ink);letter-spacing:0}
-  /* signature: the then/now strip */
-  .strip{display:grid;grid-template-columns:1fr 1fr;border:1px solid #9db0be;border-radius:3px;margin:10px 0 4px;overflow:hidden}
-  .strip div{padding:7px 9px;font-size:.82rem;line-height:1.42}
-  .strip div:first-child{background:#d9e1e7;border-right:1px dashed #8fa3b3;color:var(--ink-soft)}
-  .strip b{display:block;font-family:var(--mono);font-size:.58rem;letter-spacing:.14em;color:var(--ink-dim);margin-bottom:2px}
-  .field{font-size:.86rem;line-height:1.5;margin-top:8px}
-  .field>b{font-family:var(--mono);font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-dim);display:block}
+  .scoreline{display:flex;align-items:baseline;gap:10px;margin:12px 0 4px}
+  .score{font-family:var(--serif);font-weight:600;font-size:2rem;line-height:1;color:var(--graphite)}
+  .score.hi{color:var(--ok)}
+  .score.lo{color:var(--graphite-3)}
+  .scorelabel{font-size:.82rem;color:var(--graphite-3)}
+  .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:10px 0 4px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+  .metrics div{padding:7px 4px;text-align:center;font-size:.72rem;color:var(--graphite-3);border-right:1px solid var(--rule)}
+  .metrics div:last-child{border-right:none}
+  .metrics b{display:block;font-size:1.05rem;color:var(--graphite);font-weight:700}
+  /* signature: the time ruler */
+  .ruler{margin:14px 0 6px}
+  .track{position:relative;height:22px}
+  .track::before{content:'';position:absolute;left:0;right:0;top:10px;height:2px;background:var(--rule)}
+  .track .gap{position:absolute;top:9px;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--cyan),var(--brass))}
+  .track .tk{position:absolute;top:3px;width:3px;height:16px;border-radius:2px;transform:translateX(-50%)}
+  .tk.f{background:var(--cyan-ink)}
+  .tk.e{background:var(--graphite-3);height:10px;top:6px}
+  .tk.n{background:var(--brass);width:4px;height:20px;top:1px}
+  .ends{position:relative;height:18px;font-size:.74rem;color:var(--graphite-3)}
+  .ends span{position:absolute;white-space:nowrap;transform:translateX(-50%)}
+  .ends span.l{transform:none}
+  .ends span.r{transform:translateX(-100%);color:var(--brass-ink);font-weight:600}
+  .strip{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0 2px}
+  .strip div{font-size:.9rem;line-height:1.42}
+  .strip b{display:block;font-size:.76rem;font-weight:600;margin-bottom:2px}
+  .strip .then b{color:var(--cyan-ink)}
+  .strip .now b{color:var(--brass-ink)}
+  .field{font-size:.93rem;line-height:1.5;margin-top:10px}
+  .field>b{display:block;font-size:.78rem;font-weight:600;color:var(--graphite-3);margin-bottom:1px}
   .field.kill{color:#7a2f2a}
   .field.kill>b{color:#a3453f}
-  .field.first{background:#e1ece4;border-left:3px solid #3e8a5f;padding:6px 8px}
-  .cardactions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center}
-  .cardactions a{font-family:var(--mono);font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:#2b6a8a;text-decoration:none;border-bottom:1px dashed #2b6a8a;padding:6px 0 1px}
-  .patent .btn.small{background:var(--ink);color:var(--paper)}
-  .patent .btn.small.ghost{background:none;color:var(--ink);border:1px solid #8fa3b3}
-  .patent .btn.small:disabled{opacity:.55}
-  details.paste{margin-top:10px;border-top:1px dashed #9db0be;padding-top:8px}
-  details.paste summary{font-family:var(--mono);font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:#2b6a8a;cursor:pointer;padding:4px 0}
-  .patent textarea{background:#fff;color:var(--ink);border-color:#9db0be;font-size:15px;margin-top:6px}
-  .notes-input{margin-top:10px}
-  .notes-input span{font-family:var(--mono);font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-dim)}
-  .errline{font-size:.8rem;color:#a3453f;margin-top:8px}
+  .field.first{background:var(--ok-bg);border-radius:6px;padding:8px 10px}
+  .cardactions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;align-items:center}
+  .patent .btn.small{background:var(--graphite);color:var(--vellum)}
+  .patent .btn.small:hover{background:#000}
+  .patent .btn.small.ghost{background:none;color:var(--graphite);border:1px solid var(--rule)}
+  .patent .btn.small.ghost:hover{border-color:var(--graphite-3)}
+  .patent .btn.small.oracle{background:none;color:var(--cyan-ink);border:1px solid #b6c7d6}
+  .links{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:10px}
+  .links a{font-size:.82rem;color:var(--cyan-ink);text-decoration:underline;text-underline-offset:3px;text-decoration-color:#b6c7d6;padding:4px 0}
+  details.paste{margin-top:8px}
+  details.paste summary{font-size:.82rem;color:var(--graphite-3);cursor:pointer;padding:4px 0}
+  .patent textarea{background:#fff;color:var(--graphite);border-color:var(--rule);font-size:15px;margin-top:6px}
+  .notes-input{margin-top:12px}
+  .notes-input span{font-size:.78rem;font-weight:600;color:var(--graphite-3)}
+  .errline{font-size:.86rem;color:#a3453f;margin-top:8px}
+  .pick{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:.88rem;color:var(--graphite-2);font-weight:500}
+  .pick input{width:20px;height:20px;accent-color:var(--graphite)}
+  .patent.picked{box-shadow:0 0 0 3px var(--brass),0 10px 24px -14px rgba(0,0,0,.7)}
 
   /* build sheet */
-  .sheet{margin-top:12px;border:2px solid var(--ink);border-radius:3px;padding:10px 10px 12px;background:#f5f8fa}
-  .sheet-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-family:var(--mono);font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-dim);border-bottom:1px dashed #9db0be;padding-bottom:7px}
-  .verdict{font-weight:700;font-size:.78rem;padding:2px 9px;border:2px solid;border-radius:2px}
-  .v-pursue{color:#2e6a49;border-color:#3e8a5f}
-  .v-test{color:#8a6420;border-color:var(--amber)}
-  .v-skip{color:#6b757d;border-color:#a0a8ae}
-  table.parts{width:100%;border-collapse:collapse;font-size:.82rem;margin-top:4px}
-  table.parts td{border-bottom:1px solid #d3dde4;padding:5px 2px;vertical-align:top}
-  table.parts td:last-child{text-align:right;font-family:var(--mono);white-space:nowrap;padding-left:10px}
-  ol.steps{margin:4px 0 0 20px;font-size:.85rem;line-height:1.5}
+  .sheet{margin-top:14px;border-top:2px solid var(--graphite);padding-top:10px}
+  .sheet-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:.78rem;color:var(--graphite-3)}
+  .verdict{font-weight:700;font-size:.82rem;padding:2px 10px;border-radius:999px;color:#fff}
+  .v-pursue{background:var(--ok)}
+  .v-test{background:#a07a22}
+  .v-skip{background:var(--graphite-3)}
+  table.parts{width:100%;border-collapse:collapse;font-size:.88rem;margin-top:4px}
+  table.parts td{border-bottom:1px solid var(--rule);padding:6px 2px;vertical-align:top}
+  table.parts td:last-child{text-align:right;white-space:nowrap;padding-left:10px}
+  ol.steps{margin:4px 0 0 20px;font-size:.9rem;line-height:1.5}
   ol.steps li{margin-bottom:3px}
-  .money{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
-  .money div{border:1px solid #b6c4cf;border-radius:3px;padding:6px;text-align:center;font-family:var(--mono);font-size:.95rem}
-  .money b{display:block;font-size:.55rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-dim);margin-bottom:2px}
-  ul.rivals,ul.srcs{margin:4px 0 0 20px;font-size:.82rem;line-height:1.45}
-  ul.srcs{font-size:.76rem;word-break:break-word}
-  .sheet a{color:#2b6a8a}
+  .money{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .money div{background:var(--vellum-2);border-radius:6px;padding:8px;text-align:center;font-family:var(--serif);font-weight:600;font-size:1.15rem}
+  .money b{display:block;font-family:var(--ui);font-weight:500;font-size:.74rem;color:var(--graphite-3)}
+  ul.rivals,ul.srcs{margin:6px 0 0 20px;font-size:.86rem;line-height:1.45}
+  ul.srcs{font-size:.8rem;word-break:break-word}
+  .sheet a{color:var(--cyan-ink)}
   .sheet details{margin-top:10px}
-  .sheet details summary{font-family:var(--mono);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:#2b6a8a;cursor:pointer}
-
-  /* free copy-paste mode */
-  .paste-panel{border-color:var(--amber)}
-  .paste-panel h2{color:var(--amber)}
-  .stepline{font-size:.86rem;line-height:1.55;color:var(--paper)}
-  .stepline strong{color:var(--amber)}
+  .sheet details summary{font-size:.82rem;color:var(--cyan-ink);cursor:pointer}
+  .manual{margin-top:12px;border:1.5px dashed var(--graphite-3);border-radius:8px;padding:12px;background:#f7f8f3}
+  .manual p{font-size:.88rem;line-height:1.5;color:var(--graphite-2)}
+  .manual-st{font-size:.84rem;color:#7a5a12;line-height:1.4}
   .btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
-  a.btn{text-decoration:none;text-align:center}
-  label.opt{display:flex;gap:10px;align-items:flex-start;padding:11px;border:1px solid var(--bp-line);border-radius:4px;margin:8px 0 0;cursor:pointer;background:#0a1826;font-family:var(--sans);text-transform:none;letter-spacing:0;font-size:.84rem;color:var(--bp-cyan-dim);line-height:1.45}
-  label.opt.on{border-color:var(--bp-cyan)}
-  label.opt input{margin-top:2px;width:20px;height:20px;accent-color:var(--bp-cyan);flex:none}
-  label.opt b{display:block;color:var(--paper);font-size:.92rem;margin-bottom:2px}
-  .manual{margin-top:12px;border:2px dashed var(--ink);border-radius:3px;padding:10px;background:#f5f8fa}
-  .manual p{font-size:.84rem;line-height:1.5;color:var(--ink-soft)}
-  .manual .btn.small.ghost{color:var(--ink);border-color:#8fa3b3}
-  .manual-st{font-size:.8rem;color:#7a5a12;line-height:1.4}
-  .empty{text-align:center;padding:36px 16px;color:var(--bp-cyan-dim);font-family:var(--mono);font-size:.75rem;letter-spacing:.12em;line-height:2;border:1px dashed var(--bp-line);border-radius:6px}
-  .counter{font-family:var(--mono);font-size:.64rem;letter-spacing:.1em;color:var(--bp-cyan-dim);text-transform:uppercase;margin:4px 2px 10px;line-height:1.6}
+
+  /* paste panel */
+  .paste-panel{border-color:var(--brass-ink)}
+  .stepline{font-size:.93rem;line-height:1.55}
+  .stepline strong{color:var(--brass-hi)}
+
+  /* echoes */
+  .echo{border-top:1px solid var(--line);padding:12px 0 4px}
+  .echo:first-of-type{border-top:none}
+  .echo h4{font-family:var(--serif);font-weight:600;font-size:1.1rem;display:flex;gap:10px;align-items:baseline;justify-content:space-between}
+  .echo h4 span{font-family:var(--ui);font-weight:500;font-size:.8rem;color:var(--brass-hi);white-space:nowrap}
+  .echo .meta{font-size:.84rem;color:var(--dim);margin-top:2px}
+  .echo ul{margin:6px 0 0 18px;font-size:.86rem;color:var(--dim);line-height:1.45}
+  .echo .read{margin-top:8px;font-size:.92rem;line-height:1.5}
+  .echo .read b{color:var(--brass-hi);font-weight:600}
+
+  /* splices */
+  .splice{background:var(--vellum);color:var(--graphite);border-radius:var(--r-sheet);padding:16px;margin-bottom:16px;border-left:6px solid var(--brass)}
+  .splice h4{font-family:var(--serif);font-weight:600;font-size:1.35rem;line-height:1.2}
+  .splice .one{font-family:var(--serif);font-style:italic;font-size:1.02rem;color:var(--graphite-2);margin-top:4px}
+  .splice .from{margin:10px 0 0;padding:0;list-style:none;font-size:.88rem}
+  .splice .from li{padding:6px 0;border-top:1px solid var(--rule)}
+  .splice .from li b{color:var(--cyan-ink);font-weight:600}
+  .splicebar{position:sticky;bottom:calc(64px + env(safe-area-inset-bottom));z-index:10;display:flex;align-items:center;gap:10px;background:var(--ground-3);border:1px solid var(--brass-ink);border-radius:14px;padding:10px 12px;margin-bottom:14px}
+  .splicebar span{flex:1;font-size:.9rem}
+  .splicebar .btn{margin:0}
+
+  /* sheets: relay and inventor */
+  dialog{border:none;padding:0;background:transparent;color:var(--text);max-width:720px;width:100%;margin:auto auto 0;max-height:92vh}
+  dialog::backdrop{background:rgba(4,12,10,.66)}
+  .sheetbox{background:var(--ground-2);border:1px solid var(--line);border-bottom:none;border-radius:18px 18px 0 0;padding:16px 18px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+  .sheetbox .grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 12px}
+  .sheetbox h3{font-family:var(--serif);font-weight:600;font-size:1.3rem;line-height:1.2;padding-right:40px}
+  .sheetbox .x{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--dim);font-size:1.2rem;cursor:pointer}
+  .sheetwrap{position:relative}
+  .chat{display:flex;flex-direction:column;gap:10px;margin:14px 0 6px}
+  .msg{max-width:88%;padding:10px 13px;border-radius:14px;font-size:.95rem;line-height:1.5;white-space:pre-wrap}
+  .msg.you{align-self:flex-end;background:var(--ground-3);border:1px solid var(--line);border-bottom-right-radius:4px}
+  .msg.inv{align-self:flex-start;background:var(--vellum);color:var(--graphite);font-family:var(--serif);font-size:1.02rem;border-bottom-left-radius:4px}
+  .msg.inv.wait{color:var(--graphite-3);font-style:italic}
+  .disclaim{font-size:.8rem;color:var(--faint);margin-top:6px;line-height:1.45}
+  .composer{display:flex;gap:8px;align-items:flex-end;margin-top:10px}
+  .composer textarea{min-height:46px;max-height:140px}
+  .composer .btn{margin:0;width:auto}
+  .starters{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .fineprint{font-size:.8rem;color:var(--faint);margin-top:10px}
+  .classic{display:inline-block;margin-top:6px;color:var(--text)}
 </style>
 </head>
 <body>
 
 <header>
   <div class="brand">
-    <h1>LAPSEHUNTER</h1>
-    <small>forgotten patent sweeps · rev D</small>
-    <span class="spend" id="spend" title="Claude API spend on this device">$0.00 spent</span>
+    <svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><path d="M6 42H58" stroke="#2b4c45" stroke-width="4"/><path d="M16 30v24" stroke="#7f9fbe" stroke-width="6" stroke-linecap="round"/><path d="M48 18v36" stroke="#cba04a" stroke-width="7" stroke-linecap="round"/></svg>
+    <h1>Lapse<i>Hunter</i></h1>
+    <span class="spend" id="spend" title="AI spend on this device this month">$0.00 this month</span>
   </div>
 </header>
 
 <main>
 <noscript><p class="hint">LapseHunter needs JavaScript turned on.</p></noscript>
 
-<!-- ============ SWEEP ============ -->
+<!-- ============ DIG ============ -->
 <section id="tab-scan" class="tab active">
+  <div class="hero">
+    <h2>Find the inventions that showed up too early.</h2>
+    <p class="lede">Thousands of US filings died because the parts didn't exist yet. Say what you wish someone made, or pick a modern part, and LapseHunter searches the old filings in the words inventors used back then.</p>
+    <div class="wishbox">
+      <label for="wish" style="margin-top:0">What do you wish existed?</label>
+      <textarea id="wish" rows="2" placeholder="A hat that massages the exact spot where my headache is"></textarea>
+      <div class="techlabel">Or start from something that's cheap now</div>
+      <div class="chips" id="techChips"></div>
+      <button class="btn" data-act="era" id="eraBtn"><span class="spark">✦</span>Search in the words of the time</button>
+    </div>
+    <div class="status" id="eraStatus" role="status"></div>
+    <div class="eraout" id="eraOut" style="display:none"></div>
+  </div>
+
   <div class="panel">
-    <h2>1 · Where to dig</h2>
+    <h3>Sweep the archive</h3>
     <div class="seg" id="modeSeg"></div>
     <p class="hint" id="modeDesc"></p>
-
-    <h2 class="sub">2 · Fields to sweep</h2>
-    <div class="chips" id="lensChips"></div>
-    <div class="row">
-      <button class="btn ghost small" data-act="lens-all">Select all</button>
-      <button class="btn ghost small" data-act="lens-none">Clear</button>
-    </div>
-    <label for="extraKw">Your own keywords (optional, comma-separated)</label>
-    <input type="text" id="extraKw" placeholder="e.g. headache, beanie, haptic">
-
-    <h2 class="sub">3 · Size</h2>
-    <select id="depth" aria-label="Sweep size">
+    <label for="extraKw">Search words, comma-separated</label>
+    <input type="text" id="extraKw" placeholder="Filled in by the search above, or type your own">
+    <details class="more" id="fieldsBox">
+      <summary>Product fields <span id="fieldCount"></span></summary>
+      <div class="chips" id="lensChips" style="margin-top:10px"></div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn ghost small" data-act="lens-all">Select all</button>
+        <button class="btn ghost small" data-act="lens-none">Clear</button>
+      </div>
+    </details>
+    <label for="depth">How much to pull</label>
+    <select id="depth">
       <option value="quick" selected>Quick</option>
       <option value="standard">Standard</option>
       <option value="deep">Deep</option>
     </select>
     <div class="estimate" id="estimate"></div>
-    <label class="check"><input type="checkbox" id="soloOnly"> Individual and small-entity filers only (skips big-company filings)</label>
-
+    <label class="check"><input type="checkbox" id="soloOnly"> Individual and small-entity filers only</label>
     <button class="btn" id="goBtn" data-act="go">Run sweep</button>
     <button class="btn ghost" id="stopBtn" data-act="stop" style="display:none">Stop</button>
     <div class="bar"><i id="barFill"></i></div>
     <div class="status" id="scanStatus" role="status"></div>
-    <p class="hint">The sweep pulls filing titles from the USPTO and drops anything still protected or obviously chemical or pharmaceutical. Claude then scores what's left for one person with no workshop. Scoring is free by copy and paste into the Claude app, or hands-free with an API key (see Settings). Run it again for a fresh batch, since titles you've already scored are skipped. Open <strong>Build sheet</strong> on a promising card and Claude reads the actual patent, checks whether it's already sold, and writes a parts list, costs and a first test.</p>
   </div>
 
   <div class="panel paste-panel" id="pastePanel" style="display:none">
-    <h2 id="pasteTitle">Score with Claude</h2>
+    <h3 id="pasteTitle">Score with Claude</h3>
     <p class="stepline" id="pasteStep"></p>
     <div class="btnrow">
       <button class="btn small" data-act="copy-batch" id="copyBatchBtn">Copy batch</button>
-      <a class="btn small ghost" href="https://claude.ai/new" target="_blank" rel="noopener">Open Claude ↗</a>
+      <a class="btn small ghost" href="https://claude.ai/new" target="_blank" rel="noopener">Open Claude</a>
     </div>
     <textarea id="copyFallback" rows="5" readonly style="display:none;margin-top:10px" aria-label="Batch text to copy"></textarea>
     <label for="replyBox">Claude's reply</label>
@@ -228,28 +314,43 @@
   </div>
 
   <div class="panel" id="resultsHead" style="display:none">
+    <h3>Ranked finds</h3>
     <div class="chips" id="pathChips"></div>
-    <div class="row">
+    <div class="row" style="margin-top:6px">
       <div>
         <label for="topN">Show</label>
         <select id="topN"><option value="25" selected>Top 25</option><option value="50">Top 50</option><option value="all">Everything</option></select>
       </div>
     </div>
     <label class="check"><input type="checkbox" id="weekendOnly"> Weekend-to-weeks builds only</label>
-    <label class="check"><input type="checkbox" id="showNo"> Include "not makeable" items</label>
-    <button class="btn ghost" id="topSheetsBtn" data-act="top-sheets">Build sheets for the top 3</button>
+    <label class="check"><input type="checkbox" id="showNo"> Include ones that aren't makeable</label>
+    <div class="btnrow" style="margin-top:14px">
+      <button class="btn ghost small" data-act="echoes"><span class="spark">✦</span>Echoes</button>
+      <button class="btn ghost small" id="topSheetsBtn" data-act="top-sheets">Build sheets for the top 3</button>
+    </div>
+  </div>
+  <div class="panel" id="echoPanel" style="display:none">
+    <h3>Echoes <small>ideas that several people tried and nobody finished</small></h3>
+    <div id="echoBody"></div>
+    <div class="status" id="echoStatus" role="status"></div>
   </div>
   <div class="counter" id="resultCount"></div>
   <div id="results"></div>
-  <p class="hint" style="margin-bottom:16px">The first score comes from the title alone, so it's a triage, not a verdict. A build sheet reads the real patent. Before you spend money, open the Google Patents page and check <strong>Legal status</strong> and <strong>Family</strong>.</p>
+  <p class="hint" style="margin-bottom:18px">A first score comes from the title alone, so treat it as a sort, not a verdict. Every "free to use" label is an estimate from USPTO dates. Before you spend money, open Google Patents and check <strong>Legal status</strong> and <strong>Family</strong>. This isn't legal advice.</p>
 </section>
 
 <!-- ============ SHORTLIST ============ -->
 <section id="tab-list" class="tab">
+  <div class="splicebar" id="spliceBar" style="display:none">
+    <span id="spliceCount"></span>
+    <button class="btn small" data-act="splice" id="spliceBtn"><span class="spark">✦</span>Splice</button>
+  </div>
+  <div id="splices"></div>
   <div class="row" style="margin-bottom:12px">
     <button class="btn ghost small" data-act="export-csv">Export CSV</button>
     <button class="btn ghost small" data-act="export-json">Export JSON</button>
   </div>
+  <p class="hint" id="spliceHint" style="margin:0 2px 12px">Tick two or three saved filings and tap <strong>Splice</strong>. The AI fuses them into one new product that none of them was on its own.</p>
   <div class="counter" id="listCount"></div>
   <div id="shortlist"></div>
 </section>
@@ -257,32 +358,50 @@
 <!-- ============ SETTINGS ============ -->
 <section id="tab-settings" class="tab">
   <div class="panel">
-    <h2>USPTO key</h2>
+    <h3>USPTO key</h3>
     <label for="pvKey">Open Data Portal API key</label>
-    <input type="password" id="pvKey" placeholder="paste key" autocomplete="off" spellcheck="false">
-    <p class="hint">Free. Sign in at <a href="https://data.uspto.gov/myodp" target="_blank" rel="noopener">data.uspto.gov/myodp</a> and copy the key from <strong>My ODP</strong>. A brand-new key can take a few minutes to start working.</p>
+    <input type="password" id="pvKey" placeholder="Paste key" autocomplete="off" spellcheck="false">
+    <p class="hint">Free. Sign in at <a href="https://data.uspto.gov/myodp" target="_blank" rel="noopener">data.uspto.gov/myodp</a> and copy the key from My ODP. A brand-new key can take a few minutes to start working.</p>
   </div>
   <div class="panel">
-    <h2>How Claude scores</h2>
-    <label class="opt"><input type="radio" name="scoring" value="free"><span><b>Free: copy and paste</b>You paste batches into the Claude app, which your subscription already covers. No API key and no extra cost. Pick Opus in the app for the sharpest scores.</span></label>
-    <label class="opt"><input type="radio" name="scoring" value="api"><span><b>Automatic: API key</b>Hands-free, but Anthropic bills per use: about $0.60 for a Quick sweep with Opus.</span></label>
+    <h3>Who does the AI work</h3>
+    <label class="check"><input type="radio" name="engine" value="paste"><span><strong>Copy and paste into the Claude app.</strong> Free with your Claude subscription. You copy each request into a chat and paste the reply back.</span></label>
+    <label class="check"><input type="radio" name="engine" value="or"><span><strong>OpenRouter key, free models.</strong> Hands-free. Free models cost nothing but are slower and allow a limited number of requests a day.</span></label>
+    <label class="check"><input type="radio" name="engine" value="api"><span><strong>Anthropic API key.</strong> Hands-free with Claude, and build sheets can read the patent and search the web. Anthropic bills per use.</span></label>
+    <div id="orFields" style="display:none">
+      <label for="orKey">OpenRouter key</label>
+      <input type="password" id="orKey" placeholder="sk-or-…" autocomplete="off" spellcheck="false">
+      <button class="btn ghost small" data-act="import-key" id="importKeyBtn" style="display:none;margin-top:8px">Use the key saved in your other apps</button>
+      <label for="orModel">Model</label>
+      <select id="orModel">
+        <option value="auto-free">Automatic, free models only</option>
+        <option value="auto-cheap">Automatic, cheapest reliable paid model</option>
+      </select>
+      <p class="hint">Get a key at <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a>. With free models you pay nothing. If a free model is busy, LapseHunter tries another free one.</p>
+    </div>
     <div id="apiFields" style="display:none">
       <label for="claudeKey">Anthropic API key</label>
       <input type="password" id="claudeKey" placeholder="sk-ant-…" autocomplete="off" spellcheck="false">
       <label for="model">Model</label>
       <select id="model"></select>
-      <p class="hint">Opus 5.5 gives the sharpest judgment and costs about twice what Sonnet does. Get a key at <a href="https://console.anthropic.com" target="_blank" rel="noopener">console.anthropic.com</a>.</p>
+      <p class="hint">Get a key at <a href="https://console.anthropic.com" target="_blank" rel="noopener">console.anthropic.com</a>. A Quick sweep costs about $0.60 with Opus.</p>
+    </div>
+    <div id="capFields" style="display:none">
+      <label for="cap">Monthly spending limit (USD)</label>
+      <input type="number" id="cap" min="0" step="0.5" inputmode="decimal">
+      <p class="hint">LapseHunter stops paid AI requests once this month's spend reaches the limit. Answers you've already got are saved on this device and reopen for free.</p>
     </div>
   </div>
   <div class="panel">
-    <h2>Privacy</h2>
-    <p class="hint" style="margin-top:0">Your keys are stored only in this browser's local storage. They're never part of the site's code, so the public GitHub page doesn't expose them. Each key goes only to its own service, the USPTO or Anthropic, straight from your browser.</p>
+    <h3>Privacy</h3>
+    <p class="hint" style="margin-top:0">Keys stay in this browser's storage and go only to their own service, straight from your phone. They're never part of the site's code.</p>
   </div>
   <div class="panel">
-    <h2>Data</h2>
+    <h3>Data</h3>
     <button class="btn ghost" data-act="reset-spend" id="resetSpendBtn">Reset spend meter</button>
-    <button class="btn ghost" data-act="reset-seen">Forget sweep history (re-score everything)</button>
+    <button class="btn ghost" data-act="reset-seen">Forget sweep history and re-score everything</button>
     <button class="btn danger" data-act="clear-all">Erase everything on this device</button>
+    <p class="hint">The previous design is still here: <a class="classic" href="classic.html">open LapseHunter classic</a>. It uses the same saved finds.</p>
   </div>
   <button class="btn" data-act="save-settings">Save settings</button>
   <div class="status" id="setStatus" role="status"></div>
@@ -290,10 +409,47 @@
 </main>
 
 <nav>
-  <button class="active" data-tab="scan">Sweep</button>
+  <button class="active" data-tab="scan">Dig</button>
   <button data-tab="list">Shortlist</button>
   <button data-tab="settings">Settings</button>
 </nav>
+
+<!-- copy-and-paste relay for any AI request -->
+<dialog id="relay" aria-labelledby="relayTitle">
+  <div class="sheetwrap"><div class="sheetbox">
+    <div class="grab"></div>
+    <button class="x" data-act="relay-cancel" aria-label="Close">×</button>
+    <h3 id="relayTitle">Ask Claude</h3>
+    <p class="hint">Copy the request, paste it into a new chat in the Claude app, then paste Claude's whole reply here.</p>
+    <div class="btnrow">
+      <button class="btn small" data-act="relay-copy" id="relayCopy">Copy request</button>
+      <a class="btn small ghost" href="https://claude.ai/new" target="_blank" rel="noopener">Open Claude</a>
+    </div>
+    <textarea id="relayFallback" rows="4" readonly style="display:none;margin-top:10px" aria-label="Request text to copy"></textarea>
+    <label for="relayReply">Claude's reply</label>
+    <textarea id="relayReply" rows="5" placeholder="Paste the reply here"></textarea>
+    <button class="btn" data-act="relay-use">Use this reply</button>
+    <div class="status" id="relayStatus" role="status"></div>
+  </div></div>
+</dialog>
+
+<!-- inventor interview -->
+<dialog id="ghost" aria-labelledby="ghostTitle">
+  <div class="sheetwrap"><div class="sheetbox">
+    <div class="grab"></div>
+    <button class="x" data-act="ghost-close" aria-label="Close">×</button>
+    <h3 id="ghostTitle">Ask the inventor</h3>
+    <p class="disclaim" id="ghostWho"></p>
+    <div class="chat" id="ghostChat"></div>
+    <div class="starters" id="ghostStarters"></div>
+    <div class="composer" id="ghostComposer">
+      <textarea id="ghostIn" rows="1" placeholder="Ask about the idea, or tell them what exists now" aria-label="Your question"></textarea>
+      <button class="btn small" data-act="ghost-send" id="ghostSend">Ask</button>
+    </div>
+    <div class="status" id="ghostStatus" role="status"></div>
+    <p class="fineprint">This is a role-play built from the filing, not the real inventor. Treat what it says as a lead, not a fact.</p>
+  </div></div>
+</dialog>
 
 <script>
 'use strict';
@@ -304,7 +460,7 @@ const MODELS={
 };
 const DEFAULT_MODEL='claude-opus-5-5';
 const SEARCH_USD=0.01;
-const LS={set:'lh_settings',list:'lh_shortlist',seen:'lh_seen',pool:'lh_pool',offs:'lh_offsets',pend:'lh_pending'};
+const LS={set:'lh_settings',list:'lh_shortlist',seen:'lh_seen',pool:'lh_pool',offs:'lh_offsets',pend:'lh_pending',ai:'lh_ai',splice:'lh_splices',dig:'lh_dig'};
 const PASTE_BATCH=40;
 const CLAUDE_NEW='https://claude.ai/new';
 const ODP='https://api.uspto.gov/api/v1/patent/applications/search';
@@ -363,14 +519,15 @@ THE HUNT: forgotten patent filings that stalled because the technology of the da
 /* ================= state ================= */
 function load(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } }
 function save(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
-let settings=Object.assign({pvKey:'',claudeKey:'',model:DEFAULT_MODEL,spent:0,scoring:'free'},load(LS.set)||{});
+let settings=Object.assign({pvKey:'',claudeKey:'',model:DEFAULT_MODEL,spent:0,scoring:'free',orKey:'',orModel:'auto-free',cap:5,month:{m:'',t:0}},load(LS.set)||{});
 if(!MODELS[settings.model]) settings.model=DEFAULT_MODEL;
-if(settings.scoring!=='api') settings.scoring='free';
+if(!['paste','or','api'].includes(settings.engine)) settings.engine=settings.scoring==='api'?'api':'paste';
+if(!settings.month||typeof settings.month!=='object') settings.month={m:'',t:0};
 let shortlist=load(LS.list)||[];
 let pending=load(LS.pend)||[];
 let lastBatchIds=[];
 const manualOpen=new Set();
-const isFree=()=>settings.scoring!=='api';
+const isFree=()=>settings.engine==='paste';
 let seen=new Set(load(LS.seen)||[]);
 let pool=load(LS.pool)||[];
 let offsets=load(LS.offs)||{};
@@ -415,13 +572,17 @@ function renderModes(){
 }
 function renderLenses(){
   $('lensChips').innerHTML=LENSES.map(l=>'<button class="chip'+(selected.has(l.id)?' on':'')+'" data-act="lens" data-lens="'+l.id+'" aria-pressed="'+selected.has(l.id)+'">'+esc(l.name)+'</button>').join('');
+  $('fieldCount').textContent=selected.size===LENSES.length?'all '+LENSES.length+' on':selected.size?selected.size+' of '+LENSES.length+' on':'none on';
   renderEstimate();
 }
 function renderPathChips(){
   const opts=[['all','All']].concat(Object.keys(PATHS).filter(k=>k!=='no').map(k=>[k,PATHS[k]]));
   $('pathChips').innerHTML=opts.map(o=>'<button class="chip'+(view.path===o[0]?' on':'')+'" data-act="path" data-path="'+o[0]+'" aria-pressed="'+(view.path===o[0])+'">'+esc(o[1])+'</button>').join('');
 }
-function renderSpend(){ $('spend').textContent='$'+(settings.spent||0).toFixed(2)+' spent'; }
+function monthKey(){ return new Date().toISOString().slice(0,7); }
+function monthSpend(){ if(settings.month.m!==monthKey()) settings.month={m:monthKey(),t:0}; return settings.month.t||0; }
+function addSpend(c){ c=Number(c)||0; monthSpend(); settings.month.t+=c; settings.spent=(settings.spent||0)+c; save(LS.set,settings); renderSpend(); }
+function renderSpend(){ const t=monthSpend(), cap=Number(settings.cap)||0; const el=$('spend'); el.textContent='$'+t.toFixed(2)+' this month'+(cap?' of $'+cap.toFixed(cap%1?2:0):''); el.classList.toggle('hot',!!cap&&t>=cap*0.8); }
 function renderModelSelect(){
   $('model').innerHTML=Object.keys(MODELS).map(k=>'<option value="'+k+'"'+(k===settings.model?' selected':'')+'>'+esc(MODELS[k].label)+' — $'+MODELS[k].pin+' / $'+MODELS[k].pout+' per million tokens in / out</option>').join('');
 }
@@ -433,6 +594,11 @@ function renderEstimate(){
   if(isFree()){
     const rounds=Math.max(1,Math.ceil(titles*0.75/PASTE_BATCH));
     $('estimate').textContent='Pulls up to '+titles.toLocaleString('en-US')+' titles · free · about '+rounds+' copy-paste round'+(rounds>1?'s':'')+' in the Claude app (best filers come first)';
+    return;
+  }
+  if(settings.engine==='or'){
+    const rounds=Math.max(1,Math.ceil(titles*0.75/25));
+    $('estimate').textContent='Pulls up to '+titles.toLocaleString('en-US')+' titles · about '+rounds+' AI request'+(rounds>1?'s':'')+(settings.orModel==='auto-free'?' on free models, no cost':' on a cheap paid model, a few cents');
     return;
   }
   const m=MODELS[settings.model];
@@ -451,7 +617,7 @@ function activeLenses(){
   const out=LENSES.filter(l=>selected.has(l.id));
   const el=$('extraKw');
   const extra=el?el.value.split(',').map(s=>s.trim()).filter(Boolean):[];
-  if(extra.length) out.push({id:'custom:'+extra.join('|').toLowerCase().slice(0,80),name:'Your keywords',kw:extra});
+  if(extra.length) chunk(extra,4).forEach(g=>out.push({id:'custom:'+g.join('|').toLowerCase().slice(0,80),name:'Your words',kw:g}));
   return out;
 }
 function buckets(y1,y2,maxB){
@@ -534,7 +700,7 @@ function classify(p){
   if(s.includes('abandon')){
     if(p.kids.length) return {label:'ABANDONED · CHILD',ok:false,note:'Abandoned '+(p.statusDate||'')+', but it has '+p.kids.length+' child filing'+(p.kids.length>1?'s':'')+' ('+uniq(p.kids).join(', ')+'). One may be a live patent, so check the Family list on Google Patents.'};
     if(!p.pubNo&&!p.patentNo) return {label:'UNPUBLISHED',ok:false,drop:true,note:'Never published, so the details are not public.'};
-    return {label:'ABANDONED',ok:true,note:'Abandoned '+(p.statusDate||'')+' before a patent issued. Free to use.'};
+    return {label:'ABANDONED',ok:true,note:'Abandoned '+(p.statusDate||'')+' before a patent issued. Looks free to use. Confirm on Google Patents before you rely on it.'};
   }
   let exp=null, ymd='', ext='';
   if(p.filed){
@@ -546,13 +712,13 @@ function classify(p){
   }
   const termOver=!!exp&&exp.getTime()<now;
   if(code===250||s.includes('nonpayment')){
-    if(termOver) return {label:'EXPIRED',ok:true,note:'Lapsed '+(p.statusDate||'')+' for unpaid fees, and its full term ended about '+ymd+' anyway. Free to use.'};
+    if(termOver) return {label:'EXPIRED',ok:true,note:'Lapsed '+(p.statusDate||'')+' for unpaid fees, and its full term ended about '+ymd+' anyway. Looks free to use. Confirm on Google Patents before you rely on it.'};
     const d=p.statusDate?Date.parse(p.statusDate+'T00:00:00Z'):NaN;
     if(isFinite(d)&&now-d<730*864e5) return {label:'RECENT LAPSE',ok:false,note:'Lapsed '+p.statusDate+'. An owner can sometimes revive a recent lapse by paying late fees.'};
     return {label:'LAPSED',ok:true,note:'Lapsed '+(p.statusDate||'')+' for unpaid maintenance fees.'};
   }
   if(p.patentNo&&exp){
-    if(termOver) return {label:'EXPIRED',ok:true,note:'Term ended about '+ymd+ext+'. Free to use.'};
+    if(termOver) return {label:'EXPIRED',ok:true,note:'Term ended about '+ymd+ext+'. Looks free to use. Confirm on Google Patents before you rely on it.'};
     return {label:'IN FORCE',ok:false,drop:true,note:'Still protected until about '+ymd+ext+'.'};
   }
   return {label:'CHECK STATUS',ok:false,note:p.statusText||'Status unclear.'};
@@ -565,12 +731,11 @@ function track(usage,model){
   const tin=(usage.input_tokens||0)+(usage.cache_creation_input_tokens||0)*1.25+(usage.cache_read_input_tokens||0)*0.1;
   const searches=(usage.server_tool_use&&usage.server_tool_use.web_search_requests)||0;
   const cost=tin*m.pin/1e6+(usage.output_tokens||0)*m.pout/1e6+searches*SEARCH_USD;
-  settings.spent=(settings.spent||0)+cost;
-  save(LS.set,settings);
-  renderSpend();
+  addSpend(cost);
   return cost;
 }
 async function callClaude(body){
+  capCheck();
   const headers={'content-type':'application/json','anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'};
   if(settings.claudeKey) headers['x-api-key']=settings.claudeKey;
   for(let attempt=0;attempt<4;attempt++){
@@ -635,7 +800,7 @@ async function triageBatch(items){
   const prompt=`You are screening forgotten US patent filings for one builder who wants a product business he can start with almost no effort.
 
 ${BUILDER}
-
+${digContext()}
 You only have the title, filing year, filer, CPC class and status, so you are inferring the invention. Stay skeptical: if a title is vague, score it low rather than inventing a product. A micro or small entity suggests a garage inventor whose idea never got commercialized; a large company suggests a strategic abandonment.
 
 ITEMS:
@@ -650,8 +815,7 @@ Scoring — be harsh; most items should land under 5:
 - want: plausible demand from real buyers today.
 - open: likelihood nobody sells this today. If you recognize a product category clearly sold today, score 3 or lower.
 - path "no" = not makeable by this builder. t = time to a first sellable version.`;
-  const data=await callClaude({model:settings.model,max_tokens:7000,messages:[{role:'user',content:prompt}]});
-  const arr=parseJson(textOf(data.content),'array');
+  const arr=parseJson(await aiRaw(prompt,{max:7000}),'array');
   items.forEach((p,k)=>{
     const r=arr.find(x=>Number(x.i)===k+1);
     if(r) p.ai=normalize(r);
@@ -666,7 +830,7 @@ async function runSweep(){
   if(running) return;
   const st=$('scanStatus');
   if(!settings.pvKey){ st.textContent='Add your USPTO key in Settings first.'; showTab('settings'); $('pvKey').focus(); return; }
-  if(!isFree()&&!settings.claudeKey){ st.textContent='Add your Anthropic API key in Settings, or switch scoring to Free.'; showTab('settings'); $('claudeKey').focus(); return; }
+  const miss=missingKey(); if(miss){ st.textContent=miss; showTab('settings'); return; }
   const lenses=activeLenses();
   if(!lenses.length){ st.textContent='Pick at least one field to sweep.'; return; }
   const mode=MODES[curMode], depth=DEPTHS[$('depth').value]||DEPTHS.standard;
@@ -742,7 +906,7 @@ async function runSweep(){
         });
         doneB++;
         persist(); renderSoon();
-        setProgress(0.3+0.7*doneB/batches.length,'Step 2 of 2: '+MODELS[settings.model].label+' scoring batch '+doneB+'/'+batches.length+' · '+cand.length+' titles');
+        setProgress(0.3+0.7*doneB/batches.length,'Step 2 of 2: '+engineLabel()+' scoring batch '+doneB+'/'+batches.length+' · '+cand.length+' titles');
       }
     };
     await Promise.all([work(),work(),work()]);
@@ -839,7 +1003,7 @@ function applySheet(id,r,meta){
     pitch:r.v1,kill:r.risks,q:(p.ai&&p.ai.q)||''});
   const sheet={
     read:str(r.read,20)||(meta.pasted?'pasted':'title'),
-    fetched:!!meta.fetched, offline:!!meta.offline, manual:!!meta.manual,
+    fetched:!!meta.fetched, offline:!!meta.offline, manual:!!meta.manual, noweb:!!meta.noweb,
     v1:str(r.v1,320),
     parts:arr(r.parts).slice(0,8).map(x=>({item:str(x.item,90),cost:str(x.cost,24)})).filter(x=>x.item),
     steps:arr(r.steps).slice(0,6).map(s=>str(s,220)).filter(Boolean),
@@ -887,7 +1051,7 @@ function manualTriagePrompt(items){
   return `Score these ${items.length} forgotten US patent filings for me. I'll paste your reply into an app, so reply with ONLY a JSON array: no intro, no notes.
 
 ${BUILDER}
-
+${digContext()}
 You only have each title, filing year, filer, CPC class and status, so you are inferring the invention. Stay skeptical: if a title is vague, score it low rather than inventing a product. A micro or small entity suggests a garage inventor whose idea never got commercialized; a large company suggests a strategic abandonment.
 
 ITEMS (id. [year] title | filer | filer type | CPC | status):
@@ -992,13 +1156,16 @@ function addSheet(id){
   refreshCard(id);
 }
 function applyScoringUI(){
-  const free=isFree();
-  document.querySelectorAll('input[name=scoring]').forEach(r=>{ r.checked=r.value===(free?'free':'api'); r.closest('.opt').classList.toggle('on',r.checked); });
-  $('apiFields').style.display=free?'none':'block';
-  $('spend').style.display=free?'none':'';
-  $('resetSpendBtn').style.display=free?'none':'block';
-  $('topSheetsBtn').style.display=free?'none':'block';
-  renderEstimate(); renderPaste();
+  const e=settings.engine;
+  document.querySelectorAll('input[name=engine]').forEach(r=>{ r.checked=r.value===e; });
+  $('orFields').style.display=e==='or'?'block':'none';
+  $('apiFields').style.display=e==='api'?'block':'none';
+  $('capFields').style.display=e==='paste'?'none':'block';
+  $('spend').style.display=e==='paste'?'none':'';
+  $('resetSpendBtn').style.display=e==='paste'?'none':'block';
+  $('topSheetsBtn').style.display=e==='paste'?'none':'';
+  $('importKeyBtn').style.display=(!settings.orKey&&foreignKey())?'inline-flex':'none';
+  renderEstimate(); renderPaste(); renderSpend();
 }
 
 async function buildSheet(id){
@@ -1007,6 +1174,11 @@ async function buildSheet(id){
   const pasted=typed.length>40?typed.slice(0,8000):'';
   patch(id,{busy:true,sheetErr:''}); refreshCard(id);
   try{
+    if(settings.engine==='or'){
+      const r=parseJson(await aiRaw(sheetPrompt(p,pasted,false),{max:4500}),'object');
+      applySheet(id,r,{sources:[],okUrls:new Set(),noweb:true,pasted:!!pasted,model:engineLabel()});
+      refreshCard(id); return;
+    }
     let content, offline=false;
     try{ content=await runSheetCall(p,pasted,true); }
     catch(err){
@@ -1026,7 +1198,7 @@ async function topSheets(){
   if(sheetsRunning) return;
   const list=visibleList().filter(p=>!p.sheet).slice(0,3);
   if(!list.length){ $('scanStatus').textContent='The top cards already have build sheets.'; return; }
-  if(!settings.claudeKey){ showTab('settings'); return; }
+  if(missingKey()){ $('scanStatus').textContent=missingKey(); showTab('settings'); return; }
   sheetsRunning=true; const btn=$('topSheetsBtn'); btn.disabled=true;
   try{
     for(let i=0;i<list.length;i++){
@@ -1054,6 +1226,7 @@ function sheetHtml(s){
   const basis=s.fetched?'read the patent page':s.read==='pasted'?'used your pasted text':s.read==='search'?'found the abstract by search':'title only';
   let h='<div class="sheet">'
     +'<div class="sheet-h"><span class="verdict '+vcls+'">'+esc(s.verdict.toUpperCase())+'</span><span>Build sheet · '+esc(basis)+' · '+esc(s.model||'')+' · '+esc(s.at||'')+'</span></div>';
+  if(s.noweb) h+='<div class="statusnote warn">This sheet didn\'t search the web, so it can\'t tell you what\'s already sold. Paste the abstract into this card for a sharper sheet, and check the market yourself.</div>';
   if(s.offline) h+='<div class="statusnote warn">Web search is switched off for your Anthropic account, so this sheet couldn\'t check the market.</div>';
   if(s.manual&&s.read==='title') h+='<div class="statusnote warn">Claude couldn\'t read the patent, so this is based on the title. Turn on web search in the Claude app, or paste the abstract into this card, and redo it.</div>';
   if(s.manual&&(s.rivals.some(x=>x.url)||s.sources.length)) h+='<div class="statusnote">Links came from Claude\'s reply. Open them to confirm they\'re real.</div>';
@@ -1070,41 +1243,63 @@ function sheetHtml(s){
   if(s.sources.length) h+='<details><summary>Sources ('+s.sources.length+')</summary><ul class="srcs">'+s.sources.map(x=>'<li><a href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.title)+'</a></li>').join('')+'</ul></details>';
   return h+'</div>';
 }
+function endYear(p){
+  if(p.cls&&/abandon|unpublished/i.test(p.cls.label)) return Number((p.statusDate||'').slice(0,4))||0;
+  if(p.cls&&/lapse/i.test(p.cls.label)) return Number((p.statusDate||'').slice(0,4))||0;
+  const f=Number((p.filed||'').slice(0,4)); return f?f+20:0;
+}
+function rulerHtml(p){
+  const f=Number((p.filed||'').slice(0,4)); if(!f) return '';
+  const now=new Date().getUTCFullYear(), lo=Math.min(f,1998)-1, hi=now+1, pos=y=>((Math.min(Math.max(y,lo),hi)-lo)/(hi-lo)*100).toFixed(1)+'%';
+  const e=endYear(p), endLbl=/abandon/i.test((p.cls||{}).label||'')?'Dropped ':/lapse/i.test((p.cls||{}).label||'')?'Lapsed ':'Term ends ';
+  const gap=now-f;
+  return '<div class="ruler" aria-label="Filed '+f+', '+gap+' years ago">'
+    +'<div class="track"><i class="gap" style="left:'+pos(f)+';right:calc(100% - '+pos(now)+')"></i>'
+    +'<b class="tk f" style="left:'+pos(f)+'"></b>'+(e&&e<now&&e>f?'<b class="tk e" style="left:'+pos(e)+'"></b>':'')+'<b class="tk n" style="left:'+pos(now)+'"></b></div>'
+    +'<div class="ends"><span class="'+(f-lo<4?'l':'')+'" style="left:'+pos(f)+'">Filed '+f+'</span>'
+    +(e&&e<now-3&&e-f>4?'<span style="left:'+pos(e)+'">'+endLbl+e+'</span>':'')
+    +'<span class="r" style="left:100%">'+gap+' years later</span></div></div>';
+}
 function cardHtml(p,inList){
   const ai=p.ai, c=p.cls||{label:'CHECK STATUS',ok:false,note:''};
   const saved=shortlist.some(w=>w.appNo===p.appNo);
-  const num=p.patentNo?('US '+esc(fmtNum(p.patentNo))+' · APP '+esc(p.appNo)):('APP '+esc(p.appNo)+(p.pubNo?' · '+esc(p.pubNo):''));
-  const dates=(p.filed?'FILED '+esc(p.filed):'')+(p.granted?' · GRANTED '+esc(p.granted):'');
+  const num=p.patentNo?('US '+esc(fmtNum(p.patentNo))+' · app '+esc(p.appNo)):('App '+esc(p.appNo)+(p.pubNo?' · '+esc(p.pubNo):''));
+  const dates=p.granted?'Granted '+esc(p.granted):(p.filed?'Filed '+esc(p.filed):'');
   const scls=ai?(ai.score>=7?'hi':(ai.score<=4?'lo':'')):'lo';
   const kindTag=p.kind==='solo'?'<span class="tag solo">Likely individual</span>':p.kind==='small'?'<span class="tag solo">Small entity</span>':p.kind==='company'?'<span class="tag">Large company</span>':'';
+  const stampTxt=c.label.charAt(0)+c.label.slice(1).toLowerCase();
   let h='<div class="pno"><span>'+num+'</span><span>'+dates+'</span></div>'
-    +'<span class="stamp'+(c.ok?'':' verify')+'">'+esc(c.label)+'</span>'
+    +'<span class="stamp'+(c.ok?'':' verify')+'">'+esc(stampTxt)+'</span>'
     +'<h3>'+esc(p.title)+'</h3>'
-    +'<div>'+kindTag+(p.who?'<span class="tag">'+esc(p.who.slice(0,44))+'</span>':'')
-    +(ai?'<span class="tag path">'+esc(PATHS[ai.path])+' · '+esc(TIMES[ai.t])+'</span>':'')+'</div>'
-    +(c.note?'<div class="statusnote'+(c.ok?'':' warn')+'">'+esc(c.note)+'</div>':'');
+    +'<div class="tags">'+kindTag+(p.who?'<span class="tag">'+esc(p.who.slice(0,44))+'</span>':'')
+    +(ai?'<span class="tag path">'+esc(PATHS[ai.path])+', '+esc(TIMES[ai.t])+'</span>':'')+'</div>'
+    +(c.note?'<div class="statusnote'+(c.ok?'':' warn')+'">'+esc(c.note)+'</div>':'')
+    +rulerHtml(p);
   if(ai){
     const year=(p.filed||'').slice(0,4)||'then';
-    h+='<div class="scoreline"><span class="scorebox '+scls+'">'+ai.score.toFixed(1)+'</span><span class="scorelabel">opportunity score'+(p.sheet?' · from build sheet':' · from title')+'</span></div>'
+    if(ai.then||ai.unlock) h+='<div class="strip"><div class="then"><b>Why it stalled in '+esc(year)+'</b>'+esc(ai.then||'Unknown')+'</div><div class="now"><b>Why it\'s easy now</b>'+esc(ai.unlock||'Unknown')+'</div></div>';
+    h+='<div class="scoreline"><span class="score '+scls+'">'+ai.score.toFixed(1)+'</span><span class="scorelabel">opportunity, '+(p.sheet?'from the build sheet':'guessed from the title')+'</span></div>'
       +'<div class="metrics"><div><b>'+ai.make+'</b>Makeable</div><div><b>'+ai.now+'</b>Tech unlock</div><div><b>'+ai.want+'</b>Demand</div><div><b>'+ai.open+'</b>Still open</div></div>';
-    if(ai.then||ai.unlock) h+='<div class="strip"><div><b>'+esc(year)+'</b>'+esc(ai.then||'—')+'</div><div><b>2026</b>'+esc(ai.unlock||'—')+'</div></div>';
-    h+='<div class="field"><b>'+(p.sheet?'What it is':'Likely product (guessed from title)')+'</b>'+esc(ai.what)+'</div>';
+    h+='<div class="field"><b>'+(p.sheet?'What it is':'Likely product')+'</b>'+esc(ai.what)+'</div>';
     if(!p.sheet) h+='<div class="field"><b>The play</b>'+esc(ai.pitch)+'</div><div class="field kill"><b>Why it may be dead</b>'+esc(ai.kill)+'</div>';
   }
   if(p.sheet) h+=sheetHtml(p.sheet);
-  if(p.sheetErr) h+='<div class="errline">⚠ Build sheet failed: '+esc(p.sheetErr)+'</div>';
-  if(inList) h+='<div class="notes-input"><span>Notes</span><textarea rows="2" data-note="'+esc(p.appNo)+'" aria-label="Notes">'+esc(p.notes||'')+'</textarea></div>';
+  if(p.sheetErr) h+='<div class="errline">Build sheet failed: '+esc(p.sheetErr)+'</div>';
+  if(inList) h+='<div class="notes-input"><span>Notes</span><textarea rows="2" data-note="'+esc(p.appNo)+'" aria-label="Notes">'+esc(p.notes||'')+'</textarea></div>'
+    +'<label class="pick"><input type="checkbox" data-pick="'+esc(p.appNo)+'"'+(picks.has(p.appNo)?' checked':'')+'> Use in a splice</label>';
   if(isFree()&&manualOpen.has(p.appNo)) h+=manualHtml(p);
-  const sheetLabel=p.busy?'Writing build sheet… (about 1 min)':(isFree()&&manualOpen.has(p.appNo))?'Hide request':(p.sheet?'Redo build sheet':'Build sheet');
+  const sheetLabel=p.busy?'Writing build sheet…':(isFree()&&manualOpen.has(p.appNo))?'Hide request':(p.sheet?'Redo build sheet':'Build sheet');
   h+='<div class="cardactions">'
     +'<button class="btn small" data-act="sheet" data-id="'+esc(p.appNo)+'"'+(p.busy?' disabled':'')+'>'+esc(sheetLabel)+'</button>'
+    +'<button class="btn small oracle" data-act="ghost" data-id="'+esc(p.appNo)+'">✦ Ask the inventor</button>'
     +(inList?'<button class="btn small ghost" data-act="remove" data-id="'+esc(p.appNo)+'">Remove</button>'
             :'<button class="btn small ghost" data-act="save" data-id="'+esc(p.appNo)+'"'+(saved?' disabled':'')+'>'+(saved?'Saved':'Save')+'</button>')
-    +'<a href="'+esc(googleUrl(p))+'" target="_blank" rel="noopener">Google Patents ↗</a>'
-    +'<a href="https://patentcenter.uspto.gov/applications/'+encodeURIComponent(p.appNo)+'" target="_blank" rel="noopener">USPTO file ↗</a>'
-    +(ai&&ai.q?'<a href="https://www.amazon.com/s?k='+encodeURIComponent(ai.q)+'" target="_blank" rel="noopener">Already sold? ↗</a>':'')
+    +'</div><div class="links">'
+    +'<a href="'+esc(googleUrl(p))+'" target="_blank" rel="noopener">Google Patents</a>'
+    +'<a href="https://patentcenter.uspto.gov/applications/'+encodeURIComponent(p.appNo)+'" target="_blank" rel="noopener">USPTO file</a>'
+    +(ai&&ai.q?'<a href="https://www.amazon.com/s?k='+encodeURIComponent(ai.q)+'" target="_blank" rel="noopener">Already sold?</a>':'')
     +'</div>'
-    +'<details class="paste"><summary>Paste patent text (optional)</summary><textarea rows="4" data-paste="'+esc(p.appNo)+'" placeholder="Optional: copy the abstract from Google Patents and paste it here. The build sheet will use it instead of looking the patent up."></textarea></details>';
+    +'<details class="paste"><summary>Paste the patent\'s abstract (optional)</summary><textarea rows="4" data-paste="'+esc(p.appNo)+'" placeholder="Copy the abstract from Google Patents and paste it here. Build sheets and the inventor use it."></textarea></details>';
   return h;
 }
 function manualHtml(p){
@@ -1118,7 +1313,7 @@ function manualHtml(p){
 }
 function cardEl(p,inList){
   const d=document.createElement('article');
-  d.className='patent'; d.dataset.card=cssId(p.appNo); d.dataset.where=inList?'l':'r';
+  d.className='patent'+(inList&&picks.has(p.appNo)?' picked':''); d.dataset.card=cssId(p.appNo); d.dataset.where=inList?'l':'r';
   d.innerHTML=cardHtml(p,inList);
   return d;
 }
@@ -1134,7 +1329,7 @@ function renderResults(){
   $('resultCount').textContent='Showing '+list.length+' of '+total+' ranked · '+scored.length+' scored · '+seen.size.toLocaleString('en-US')+' titles screened on this device';
   const keep=keepTyped(box);
   box.innerHTML='';
-  if(!list.length){ box.innerHTML='<div class="empty">NOTHING MATCHES THESE FILTERS</div>'; return; }
+  if(!list.length){ box.innerHTML='<div class="empty"><b>Nothing matches these filters</b>Turn a filter off above to see more.</div>'; return; }
   list.forEach(p=>box.appendChild(cardEl(p,false)));
   restoreTyped(box,keep);
 }
@@ -1157,7 +1352,8 @@ function restoreTyped(root,keep){
 function renderShortlist(){
   const box=$('shortlist');
   $('listCount').textContent=shortlist.length?shortlist.length+' saved':'';
-  if(!shortlist.length){ box.innerHTML='<div class="empty">SHORTLIST EMPTY<br>SAVE THE KEEPERS FROM A SWEEP</div>'; return; }
+  renderSpliceBar();
+  if(!shortlist.length){ box.innerHTML='<div class="empty"><b>Nothing saved yet</b>Tap Save on a find you like and it lands here.</div>'; return; }
   box.innerHTML='';
   shortlist.forEach(p=>box.appendChild(cardEl(p,true)));
 }
@@ -1168,6 +1364,7 @@ function refreshCard(id){
     if(!p) return;
     const keep=keepTyped(el);
     el.innerHTML=cardHtml(p,inList);
+    el.classList.toggle('picked',inList&&picks.has(id));
     restoreTyped(el,keep);
   });
 }
@@ -1186,11 +1383,486 @@ function exportCsv(){
   download('lapsehunter-shortlist.csv','text/csv',[cols].concat(rows).map(r=>r.map(csvCell).join(',')).join('\n'));
 }
 
+/* =====================================================================
+   ✦ AI LAYER. One door for every AI request: copy and paste into the
+   Claude app (free), OpenRouter (free models by default) or Anthropic.
+   Everything that isn't marked ✦ works with no AI at all.
+   ===================================================================== */
+const OR='https://openrouter.ai/api/v1';
+const OR_FREE_PREF=[/deepseek\/deepseek-(chat|v3|r1)/,/meta-llama\/llama-(4|3\.3)/,/google\/gemini/,/qwen\/qwen3/,/openai\/gpt-oss/,/mistralai\//,/z-ai\//,/moonshotai\//];
+const OR_FREE_FALLBACK=['deepseek/deepseek-chat-v3-0324:free','meta-llama/llama-3.3-70b-instruct:free','qwen/qwen3-235b-a22b:free','google/gemini-2.0-flash-exp:free'];
+const OR_CHEAP_PREF=['google/gemini-3.5-flash','google/gemini-3-flash-preview','google/gemini-2.5-flash','openai/gpt-4o-mini'];
+let orModels=load('lh_models')||{at:0,list:[]};
+if(!orModels||!Array.isArray(orModels.list)) orModels={at:0,list:[]};
+let aiCache=load(LS.ai)||{};
+let splices=load(LS.splice)||[];
+let dig=load(LS.dig)||{wish:'',tech:[],terms:[],off:[],note:'',active:false};
+const picks=new Set();
+let lastOrModel='';
+
+function engineLabel(){ return settings.engine==='api'?MODELS[settings.model].label:settings.engine==='or'?(lastOrModel||'OpenRouter'):'Claude app'; }
+function missingKey(){
+  if(settings.engine==='or'&&!settings.orKey) return 'Add your OpenRouter key in Settings, or switch to copy and paste.';
+  if(settings.engine==='api'&&!settings.claudeKey) return 'Add your Anthropic API key in Settings, or switch to copy and paste.';
+  return '';
+}
+function capCheck(){
+  const cap=Number(settings.cap), t=monthSpend();
+  if(isFinite(cap)&&t>0&&t>=cap) throw fatal('This month\'s AI spend has reached your $'+cap+' limit. Raise it in Settings, or switch to free models or copy and paste.');
+}
+async function orList(){
+  if(orModels.list.length&&Date.now()-orModels.at<864e5) return orModels.list;
+  try{
+    const r=await fetch(OR+'/models'); const d=await r.json();
+    const L=(d.data||[]).map(m=>({id:String(m.id||''),pin:+((m.pricing||{}).prompt)||0,pout:+((m.pricing||{}).completion)||0,ctx:+m.context_length||0}))
+      .filter(m=>m.id&&!/:batch$/.test(m.id));
+    if(L.length){ orModels={at:Date.now(),list:L}; save('lh_models',orModels); fillOrSelect(); }
+  }catch(e){}
+  return orModels.list;
+}
+function freeModels(){
+  const free=orModels.list.filter(m=>/:free$/.test(m.id)&&(!m.ctx||m.ctx>=32000)), ranked=[];
+  OR_FREE_PREF.forEach(rx=>free.forEach(m=>{ if(rx.test(m.id)&&!ranked.includes(m)) ranked.push(m); }));
+  free.forEach(m=>{ if(!ranked.includes(m)) ranked.push(m); });
+  return ranked;
+}
+function orCandidates(){
+  const L=orModels.list, mode=settings.orModel||'auto-free';
+  if(mode==='auto-free'){ const f=freeModels().slice(0,4); return f.length?f:OR_FREE_FALLBACK.map(id=>({id,pin:0,pout:0})); }
+  if(mode==='auto-cheap'){
+    const out=OR_CHEAP_PREF.map(id=>L.find(m=>m.id===id)).filter(Boolean).slice(0,2);
+    if(!out.length){ const c=L.filter(m=>m.pin>0&&/^(google|openai|deepseek|qwen)\//.test(m.id)&&(!m.ctx||m.ctx>=64000)).sort((a,b)=>a.pin-b.pin); if(c[0]) out.push(c[0]); }
+    return out.length?out:[{id:OR_CHEAP_PREF[0],pin:3e-7,pout:2.5e-6}];
+  }
+  return [L.find(m=>m.id===mode)||{id:mode,pin:0,pout:0}];
+}
+function fillOrSelect(){
+  const sel=$('orModel'); if(!sel) return;
+  const cur=settings.orModel||'auto-free';
+  const free=freeModels().slice(0,30);
+  let h='<option value="auto-free">Automatic, free models only</option><option value="auto-cheap">Automatic, cheapest reliable paid model</option>';
+  if(free.length) h+='<optgroup label="Free models">'+free.map(m=>'<option value="'+esc(m.id)+'">'+esc(m.id.replace(/:free$/,''))+'</option>').join('')+'</optgroup>';
+  if(!['auto-free','auto-cheap'].includes(cur)&&!free.some(m=>m.id===cur)) h+='<option value="'+esc(cur)+'">'+esc(cur)+'</option>';
+  sel.innerHTML=h; sel.value=cur;
+}
+async function orCall(prompt,o){
+  capCheck();
+  await orList();
+  const msgs=(o.system?[{role:'system',content:o.system}]:[]).concat(o.messages||[{role:'user',content:prompt}]);
+  let lastErr=null;
+  for(const m of orCandidates()){
+    let r, d={};
+    try{
+      r=await fetch(OR+'/chat/completions',{method:'POST',
+        headers:{'Authorization':'Bearer '+settings.orKey,'Content-Type':'application/json','HTTP-Referer':location.origin+location.pathname,'X-Title':'LapseHunter'},
+        body:JSON.stringify({model:m.id,messages:msgs,max_tokens:o.max||3000,temperature:o.temp==null?0.3:o.temp,reasoning:{exclude:true},usage:{include:true}})});
+    }catch(e){ lastErr=new Error('Couldn\'t reach OpenRouter. Check your connection.'); continue; }
+    try{ d=await r.json(); }catch(e){}
+    if(!r.ok||d.error){
+      const msg=String((d.error&&(d.error.message||d.error.code))||('HTTP '+r.status));
+      if(r.status===401) throw fatal('OpenRouter turned the key down. Check it in Settings.');
+      if(r.status===402) throw fatal('That model needs OpenRouter credit. In Settings, pick "Automatic, free models only".');
+      lastErr=new Error(r.status===429?'The free models are busy, or you\'ve used today\'s free requests. Wait a minute, or try again tomorrow.':'OpenRouter: '+msg.slice(0,160));
+      continue;
+    }
+    let text=(((d.choices||[])[0]||{}).message||{}).content||'';
+    if(Array.isArray(text)) text=text.map(x=>x.text||'').join('');
+    const u=d.usage||{};
+    addSpend(u.cost!=null?+u.cost:((u.prompt_tokens||0)*m.pin+(u.completion_tokens||0)*m.pout));
+    if(!String(text).trim()){ lastErr=new Error('The model sent back an empty answer.'); continue; }
+    lastOrModel=m.id.replace(/:free$/,'').split('/').pop();
+    return String(text);
+  }
+  throw lastErr||new Error('No AI model answered.');
+}
+async function aiRaw(prompt,o={}){
+  if(settings.engine==='or') return orCall(prompt,o);
+  if(settings.engine==='api'){
+    const body={model:settings.model,max_tokens:o.max||3000,messages:o.messages||[{role:'user',content:prompt}]};
+    if(o.system) body.system=o.system;
+    if(o.temp!=null) body.temperature=o.temp;
+    return textOf((await callClaude(body)).content);
+  }
+  return relay(o.title||'Ask Claude',prompt);
+}
+async function aiJson(key,prompt,o,kind){
+  if(key&&aiCache[key]) return aiCache[key].v;
+  const v=parseJson(await aiRaw(prompt,o),kind);
+  if(key){
+    aiCache[key]={v,at:Date.now()};
+    const ks=Object.keys(aiCache).sort((a,b)=>aiCache[a].at-aiCache[b].at);
+    while(ks.length>60) delete aiCache[ks.shift()];
+    save(LS.ai,aiCache);
+  }
+  return v;
+}
+function foreignKey(){
+  try{
+    for(let i=0;i<localStorage.length;i++){
+      const k=localStorage.key(i); if(!/or.?key|openrouter/i.test(k)||/^lh_/.test(k)) continue;
+      let v=localStorage.getItem(k); try{ const j=JSON.parse(v); if(typeof j==='string') v=j; }catch(e){}
+      v=String(v||'').trim(); if(/^sk-or-[\w-]{20,}$/.test(v)) return v;
+    }
+  }catch(e){}
+  return '';
+}
+
+/* ---------- the copy-and-paste relay ---------- */
+let relayState=null;
+function relay(title,text){
+  return new Promise((resolve,reject)=>{
+    if(relayState) relayState.reject(cancelErr());
+    relayState={text,resolve,reject};
+    $('relayTitle').textContent=title; $('relayReply').value=''; $('relayStatus').textContent=''; $('relayFallback').style.display='none';
+    $('relayCopy').textContent='Copy request';
+    $('relay').showModal();
+  });
+}
+function cancelErr(){ const e=new Error('Cancelled.'); e.cancel=true; return e; }
+function relayEnd(ok){
+  const s=relayState; relayState=null;
+  if($('relay').open) $('relay').close();
+  if(!s) return;
+  if(ok!=null) s.resolve(ok); else s.reject(cancelErr());
+}
+async function relayCopy(btn){
+  if(!relayState) return;
+  if(await copyText(relayState.text)){ flash(btn,'Copied'); $('relayStatus').textContent='Copied. Paste it into a new Claude chat.'; }
+  else{ const fb=$('relayFallback'); fb.value=relayState.text; fb.style.display='block'; fb.focus(); fb.select(); $('relayStatus').textContent='Your browser blocked copying. Press and hold the box above, choose Select all, then Copy.'; }
+}
+function relayUse(){
+  const v=$('relayReply').value.trim();
+  if(!v){ $('relayStatus').textContent='Paste Claude\'s reply first.'; return; }
+  relayEnd(v);
+}
+function aiErrText(err){ return err&&err.cancel?'':(err&&err.message?err.message:'The AI didn\'t answer.'); }
+
+/* =====================================================================
+   ✦ DIG BY IDEA. A wish or a modern part becomes the words inventors
+   actually used in 2001–2016 patent titles, then a sweep.
+   ===================================================================== */
+const TECH=[
+  {id:'vision',name:'Phone cameras that recognize things',now:'phone cameras with on-device AI vision',era:['image recognition','image capture','object recognition','visual inspection','digital camera']},
+  {id:'ble',name:'Bluetooth tags',now:'coin-cell Bluetooth Low Energy tags and sensors',era:['wireless tag','proximity alarm','transponder','item locator','short range wireless']},
+  {id:'gps',name:'Tiny GPS trackers',now:'thumb-sized GPS and cellular trackers',era:['global positioning','tracking device','location monitoring','position determining']},
+  {id:'voice',name:'Voice and chat AI',now:'large language models and voice assistants',era:['speech recognition','voice command','natural language','interactive response','voice activated']},
+  {id:'haptic',name:'Vibration motors',now:'tiny haptic motors and drivers',era:['vibrating','tactile feedback','vibration','pulsating','massaging']},
+  {id:'radar',name:'Distance and motion sensors',now:'single-chip radar and time-of-flight distance sensors',era:['proximity detector','distance measuring','motion detector','presence detection','collision warning']},
+  {id:'eink',name:'E-ink and tiny screens',now:'low-power e-ink and OLED displays',era:['electronic display','electronic label','display tag','visual indicator','electronic sign']},
+  {id:'power',name:'Lithium and solar power',now:'small lithium cells, USB-C charging and cheap solar panels',era:['rechargeable','solar powered','battery powered','portable power','self-powered']},
+  {id:'print',name:'3D printing',now:'desktop 3D printing and print-on-demand',era:['custom fitted','customized','personalized','three-dimensional','molded insert']},
+  {id:'app',name:'Phone apps and the cloud',now:'smartphone apps and cloud services',era:['personal digital assistant','handheld computer','cellular telephone','remote server','portable electronic device']}
+];
+const eraTech=new Set(dig.tech||[]);
+function renderTech(){
+  $('techChips').innerHTML=TECH.map(t=>'<button class="chip'+(eraTech.has(t.id)?' on':'')+'" data-act="tech" data-tech="'+t.id+'" aria-pressed="'+eraTech.has(t.id)+'">'+esc(t.name)+'</button>').join('');
+}
+function cleanTerm(t){ return String(t||'').replace(/["\\():\[\]{}^~*?!]/g,' ').replace(/\s+/g,' ').trim().toLowerCase().slice(0,40); }
+function wishWords(w){
+  return w.split(/[,;\n]|\band\b|\bthat\b|\bwith\b|\bfor\b/i).map(s=>s.replace(/\b(a|an|the|my|i|me|to|of|it|is|on|in|where|which|when|so|something|thing|would|could|wish|want)\b/gi,' ').replace(/\s+/g,' ').trim()).filter(s=>s.length>2).map(s=>s.split(' ').slice(-3).join(' '));
+}
+function eraPrompt(wish,techs){
+  return `You help search old US patent filings (filed 2001 to 2016) by their titles. Inventors then wrote titles in formal, generic patent language, and many modern words didn't exist yet: an app was a "program for a portable electronic device", a smartwatch was a "wrist-worn communication device", a fitness tracker was an "activity monitoring device".
+
+The user wants old filings close to this idea:
+"${wish}"
+${techs.length?'They especially want filings that needed one of these parts, which are cheap now: '+techs.map(t=>t.now).join('; ')+'.\n':''}
+Reply with ONLY one JSON object, no other text:
+{"terms":["10 to 14 short phrases, 1 to 3 words each, exactly as they could appear inside a 2001-2016 patent title"],"note":"one plain sentence, max 30 words, on how inventors of that time described this kind of thing"}
+
+Rules: no brand names, no words invented after 2010, no quote marks inside a phrase. Mix the object (e.g. "head covering"), its job (e.g. "headache relief") and the old-tech way of doing it (e.g. "vibrating"). Put the most specific phrases first.`;
+}
+async function runEra(){
+  const st=$('eraStatus'), wish=$('wish').value.trim(), techs=TECH.filter(t=>eraTech.has(t.id));
+  if(!wish&&!techs.length){ st.textContent='Describe what you wish existed, or pick a modern part.'; return; }
+  let terms=[], note='', viaAI=false;
+  techs.forEach(t=>terms.push(...t.era));
+  if(wish){
+    const miss=missingKey();
+    if(miss){ st.textContent=miss+' Using your own words for now.'; terms=wishWords(wish).concat(terms); }
+    else{
+      const btn=$('eraBtn'); btn.disabled=true; st.textContent=isFree()?'Waiting for Claude\'s reply…':'Translating into the words of the time…';
+      try{
+        const r=await aiJson('era:'+wish.toLowerCase()+'|'+techs.map(t=>t.id).join(','),eraPrompt(wish,techs),{max:1200,title:'Translate your idea into old patent words'},'object');
+        terms=(Array.isArray(r.terms)?r.terms:[]).concat(terms); note=str(r.note,220); viaAI=true; st.textContent='';
+      }catch(err){
+        const m=aiErrText(err); st.textContent=m?m+' Using your own words instead.':'';
+        if(err.cancel){ btn.disabled=false; return; }
+        terms=wishWords(wish).concat(terms);
+      }
+      btn.disabled=false;
+    }
+  }
+  if(!note) note=viaAI?'':techs.length&&!wish?'How inventors wrote about '+techs.map(t=>t.name.toLowerCase()).join(' and ')+' around 2003.':'Your own words. Add an AI engine in Settings to get the words inventors used back then.';
+  dig={wish,tech:[...eraTech],terms:uniq(terms.map(cleanTerm).filter(t=>t.length>2)).slice(0,16),off:[],note,active:false};
+  save(LS.dig,dig); renderEra();
+}
+function renderEra(){
+  const box=$('eraOut');
+  if(!dig.terms||!dig.terms.length){ box.style.display='none'; return; }
+  const off=new Set(dig.off||[]);
+  box.style.display='block';
+  box.innerHTML=(dig.note?'<p class="note">'+esc(dig.note)+'</p>':'')
+    +'<div class="chips">'+dig.terms.map(t=>'<button class="chip then'+(off.has(t)?' off':'')+'" data-act="era-term" data-term="'+esc(t)+'" aria-pressed="'+!off.has(t)+'">'+esc(t)+'</button>').join('')+'</div>'
+    +'<p class="hint">Tap a phrase to leave it out. The sweep uses only these words, across the years in the panel below.</p>'
+    +'<div class="btnrow"><button class="btn small" data-act="era-sweep">Sweep these words</button><button class="btn small ghost" data-act="era-clear">Clear</button></div>';
+}
+function eraSweep(){
+  const off=new Set(dig.off||[]), kw=dig.terms.filter(t=>!off.has(t));
+  if(!kw.length){ $('eraStatus').textContent='Leave at least one phrase switched on.'; return; }
+  $('extraKw').value=kw.join(', ');
+  selected=new Set(); renderLenses();
+  dig.active=!!dig.wish; save(LS.dig,dig);
+  runSweep();
+}
+function digContext(){
+  if(!dig.active||!dig.wish) return '';
+  return '\nTHIS SWEEP\'S BRIEF: he is hunting for old filings close to this idea of his: "'+String(dig.wish).slice(0,300)+'". Judge "want" and "open" with that in mind, and use "pitch" to say how the filing could serve that idea.\n';
+}
+
+/* =====================================================================
+   ✦ ECHOES. When several unrelated people filed the same idea and every
+   one of them stalled, the need is real. Found offline; AI reads them.
+   ===================================================================== */
+const STOPW=new Set('a an and or the of for to in on with by from at as its it into using use used method methods system systems apparatus apparatuses device devices assembly arrangement means thereof same having based improved new related structure unit kit article process type therefor such like providing provide product products including multiple plurality'.split(' '));
+let echoList=[];
+function stemW(w){ return w.length>4&&/s$/.test(w)&&!/ss$/.test(w)?w.replace(/ies$/,'y').replace(/s$/,''):w; }
+function searchWords(){
+  const s=new Set();
+  LENSES.forEach(l=>l.kw.forEach(k=>s.add(stemW(k.toLowerCase()))));
+  ($('extraKw').value||'').split(',').forEach(k=>{ k=k.trim().toLowerCase(); if(k) s.add(stemW(k)); });
+  return s;
+}
+function findEchoes(){
+  const all=new Map();
+  pool.concat(pending,shortlist).forEach(p=>{ if(p&&p.title&&!all.has(p.appNo)) all.set(p.appNo,p); });
+  const skip=searchWords(), groups=new Map();
+  all.forEach(p=>{
+    const w=p.title.toLowerCase().replace(/[^a-z0-9\s-]/g,' ').split(/\s+/).map(stemW).filter(x=>x.length>2&&!STOPW.has(x));
+    const keys=new Set();
+    for(let i=0;i<w.length-1;i++){ const b=w[i]+' '+w[i+1]; if(!skip.has(b)) keys.add(b); }
+    w.forEach(x=>{ if(!skip.has(x)&&x.length>3) keys.add(x); });
+    keys.forEach(k=>{ if(!groups.has(k)) groups.set(k,[]); groups.get(k).push(p); });
+  });
+  const cands=[...groups.entries()].map(([k,items])=>{
+    const filers=new Set(items.map(p=>(p.applicant||p.inventor||p.appNo).toLowerCase()));
+    return {k,items,filers:filers.size,w:filers.size*(k.includes(' ')?1.6:1)};
+  }).filter(c=>c.filers>=3).sort((a,b)=>b.w-a.w);
+  const out=[];
+  for(const c of cands){
+    const ids=new Set(c.items.map(p=>p.appNo));
+    if(out.some(o=>{ let n=0; o.items.forEach(p=>{ if(ids.has(p.appNo)) n++; }); return n/Math.min(o.items.length,ids.size)>0.6; })) continue;
+    const ys=c.items.map(p=>Number((p.filed||'').slice(0,4))).filter(Boolean);
+    out.push({k:c.k,items:c.items,filers:c.filers,y1:Math.min(...ys),y2:Math.max(...ys),solo:c.items.filter(p=>p.kind==='solo'||p.kind==='small').length,read:null});
+    if(out.length>=8) break;
+  }
+  return out;
+}
+function renderEchoes(){
+  const body=$('echoBody');
+  if(!echoList.length){ body.innerHTML='<div class="empty"><b>No echoes yet</b>Echoes need more titles. Run a Standard or Deep sweep, then look again.</div>'; return; }
+  body.innerHTML='<p class="hint" style="margin-top:0">Each group is one idea that at least three different filers tried. Repeated attempts that all stalled can mean a real need that nobody has met yet.</p>'
+    +echoList.map((e,i)=>'<div class="echo"><h4>'+esc(e.k)+'<span>'+e.filers+' filers</span></h4>'
+      +'<div class="meta">'+e.items.length+' filings, '+(e.y1===e.y2?e.y1:e.y1+' to '+e.y2)+(e.solo?', '+e.solo+' by individuals or small firms':'')+'</div>'
+      +'<ul>'+e.items.slice(0,4).map(p=>'<li>'+esc(p.title)+' ('+esc((p.filed||'').slice(0,4))+')</li>').join('')+(e.items.length>4?'<li>and '+(e.items.length-4)+' more</li>':'')+'</ul>'
+      +(e.read?'<div class="read"><b>The need:</b> '+esc(e.read.need)+'<br><b>Why they all stalled:</b> '+esc(e.read.why)+'<br><b>What changed:</b> '+esc(e.read.now)+'<br><b>Try:</b> '+esc(e.read.move)+(e.read.sold?'<br><b>Sold today?</b> '+esc(e.read.sold):'')+'</div>':'')
+      +'</div>').join('')
+    +(echoList.some(e=>!e.read)?'<button class="btn" data-act="echo-read"><span class="spark">✦</span>Read the echoes</button>':'');
+}
+function showEchoes(){
+  echoList=findEchoes();
+  const k=echoList.map(e=>e.k).join('|'), cached=aiCache['echo:'+k];
+  if(cached) echoList.forEach((e,i)=>{ e.read=(cached.v||[]).find(r=>Number(r.i)===i+1)||null; });
+  $('echoPanel').style.display='block'; $('echoStatus').textContent='';
+  renderEchoes();
+  $('echoPanel').scrollIntoView({block:'start',behavior:'smooth'});
+}
+async function readEchoes(){
+  const st=$('echoStatus'), miss=missingKey();
+  if(miss){ st.textContent=miss; return; }
+  const lines=echoList.map((e,i)=>(i+1)+'. "'+e.k+'": '+e.items.slice(0,6).map(p=>p.title+' ['+(p.filed||'').slice(0,4)+']').join('; ')).join('\n');
+  const prompt=`Below are groups of old US patent filings. Each group is one idea that at least three unrelated filers tried between 2001 and 2016, and none of these filings is protected any more (the user will confirm). Repeated failed attempts can point at a real need nobody has met.
+
+${BUILDER}
+
+GROUPS
+${lines}
+
+Reply with ONLY a JSON array, one object per group, in order, no other text:
+{"i":<group number>,"need":"the underlying need in plain words, max 16 words","why":"why these attempts most likely stalled back then, max 18 words","now":"what is cheap or possible now that wasn't, max 16 words","move":"one product the builder above could try, max 22 words","sold":"whether something like it is widely sold today as far as you know, or 'not sure', max 14 words"}
+Be honest and specific. If a group is just a coincidence of words, say so in "need".`;
+  st.textContent=isFree()?'Waiting for Claude\'s reply…':'Reading the echoes…';
+  try{
+    const arr=await aiJson('echo:'+echoList.map(e=>e.k).join('|'),prompt,{max:2500,title:'Read the echoes'},'array');
+    echoList.forEach((e,i)=>{ const r=(arr||[]).find(x=>Number(x.i)===i+1); if(r) e.read={need:str(r.need,140),why:str(r.why,160),now:str(r.now,140),move:str(r.move,180),sold:str(r.sold,120)}; });
+    st.textContent=''; renderEchoes();
+  }catch(err){ st.textContent=aiErrText(err); }
+}
+
+/* =====================================================================
+   ✦ ASK THE INVENTOR. A role-play of the person behind the filing,
+   stuck in their filing year until you tell them what exists now.
+   ===================================================================== */
+let ghostId=null, ghostBusy=false;
+const STARTERS=['What were you trying to fix?','What stopped you from selling it?','If I gave you a $3 Bluetooth chip and a phone app, how would you build it now?','What would the cheapest first version be?'];
+function ghostAbs(p){ return (cardValues(p.appNo,'data-paste')||p.abs||'').slice(0,4000); }
+function ghostSystem(p){
+  const year=(p.filed||'').slice(0,4)||'the early 2000s', ai=p.ai||{}, abs=ghostAbs(p);
+  return `You are role-playing the inventor behind one US patent filing, speaking as they would have in ${year}, the year it was filed. This is an imaginative reconstruction for someone looking for product ideas, not the real person: never claim to be a real person, never give yourself a name, and never invent personal facts such as family, employer or hometown.
+
+THE FILING
+Title: ${p.title}
+Filed: ${p.filed||'unknown'}
+What happened to it: ${(p.cls&&p.cls.note)||p.statusText||'unknown'}
+Filer type: ${kindLabel(p)}
+${ai.what?'Best guess at the product: '+ai.what+'\n':''}${ai.then?'Why it likely stalled: '+ai.then+'\n':''}${abs?'Text from the filing:\n'+abs+'\n':''}
+HOW TO PLAY IT
+- Talk like a hands-on inventor from ${year}: first person, plain words, proud of the idea, honest about what went wrong. Base what the invention does on the filing. Where you are guessing, say "I think" or "as I remember it".
+- You only know the technology of ${year}. When the user tells you about something newer (phone apps, Bluetooth tags, cheap 3D printing, AI), react as someone who wished it had existed, and say exactly how you would rebuild the idea with it.
+- You can't know whether anyone sells this today. If asked, say so and suggest how to check.
+- Keep every answer under 110 words. No markdown, no lists.`;
+}
+function openGhost(id){
+  const p=find(id); if(!p) return;
+  ghostId=id;
+  const y=(p.filed||'').slice(0,4);
+  $('ghostTitle').textContent=p.title;
+  $('ghostWho').textContent='The inventor, as of '+(y||'their filing year')+'. Tell them what exists now and see what they would build.';
+  $('ghostStatus').textContent='';
+  renderGhost();
+  $('ghost').showModal();
+}
+function renderGhost(){
+  const p=find(ghostId); if(!p) return;
+  const free=isFree(), log=p.ghost||[];
+  $('ghostChat').innerHTML=free
+    ?'<p class="hint">With copy and paste, the interview happens in the Claude app. Copy the setup, paste it into a new chat, and ask away there.</p><div class="btnrow"><button class="btn small" data-act="ghost-copy">Copy interview setup</button><a class="btn small ghost" href="https://claude.ai/new" target="_blank" rel="noopener">Open Claude</a></div>'
+    :log.map(m=>'<div class="msg '+(m.r==='you'?'you':'inv')+'">'+esc(m.t)+'</div>').join('')+(ghostBusy?'<div class="msg inv wait">thinking back…</div>':'');
+  $('ghostComposer').style.display=free?'none':'flex';
+  $('ghostStarters').innerHTML=free||log.length>2?'':STARTERS.map((s,i)=>'<button class="chip" data-act="ghost-starter" data-i="'+i+'">'+esc(s)+'</button>').join('');
+  $('ghostSend').disabled=ghostBusy;
+  const box=$('ghost').querySelector('.sheetbox'); box.scrollTop=box.scrollHeight;
+}
+async function ghostSend(text){
+  const p=find(ghostId); text=String(text||'').trim();
+  if(!p||!text||ghostBusy) return;
+  const miss=missingKey(); if(miss){ $('ghostStatus').textContent=miss; return; }
+  const abs=ghostAbs(p); if(abs&&abs!==p.abs) patch(p.appNo,{abs});
+  const log=(p.ghost||[]).concat([{r:'you',t:text.slice(0,800)}]).slice(-24);
+  patch(p.appNo,{ghost:log});
+  $('ghostIn').value=''; $('ghostStatus').textContent=''; ghostBusy=true; renderGhost();
+  try{
+    const messages=log.map(m=>({role:m.r==='you'?'user':'assistant',content:m.t}));
+    const reply=await aiRaw('',{system:ghostSystem(p),messages,max:420,temp:0.8});
+    patch(p.appNo,{ghost:log.concat([{r:'inv',t:str(reply.replace(/[*#_`]/g,''),1200)}]).slice(-24)});
+  }catch(err){ $('ghostStatus').textContent=aiErrText(err); }
+  ghostBusy=false; renderGhost();
+}
+async function ghostCopy(btn){
+  const p=find(ghostId); if(!p) return;
+  const t=ghostSystem(p)+'\n\nStart by greeting me in one or two sentences as this inventor, then wait for my questions.';
+  if(await copyText(t)){ flash(btn,'Copied'); $('ghostStatus').textContent='Copied. Paste it into a new Claude chat.'; }
+  else $('ghostStatus').textContent='Your browser blocked copying. Switch to an AI key in Settings to talk here instead.';
+}
+
+/* =====================================================================
+   ✦ SPLICE. Two or three dead filings become one new product.
+   ===================================================================== */
+function togglePick(id,on){
+  if(on&&picks.size>=3){ picks.delete(id); $('spliceCount').textContent='Splice takes three at most.'; refreshCard(id); return; }
+  if(on) picks.add(id); else picks.delete(id);
+  refreshCard(id); renderSpliceBar();
+}
+function renderSpliceBar(){
+  [...picks].forEach(id=>{ if(!shortlist.some(p=>p.appNo===id)) picks.delete(id); });
+  const n=picks.size;
+  $('spliceBar').style.display=n?'flex':'none';
+  $('spliceCount').textContent=n===1?'1 picked. Pick one or two more.':n+' picked';
+  $('spliceBtn').disabled=n<2;
+  $('spliceHint').style.display=shortlist.length>=2&&!n?'block':'none';
+}
+async function runSplice(){
+  const items=shortlist.filter(p=>picks.has(p.appNo)); if(items.length<2) return;
+  const miss=missingKey(); if(miss){ $('spliceCount').textContent=miss; return; }
+  const L='ABC';
+  const lines=items.map((p,i)=>L[i]+'. '+p.title+' (filed '+(p.filed||'').slice(0,4)+')'+(p.ai?'. Likely product: '+p.ai.what+'. Stalled because: '+(p.ai.then||'unknown')+'.':'')+(p.abs?' Abstract: '+p.abs.slice(0,700):'')).join('\n');
+  const prompt=`You are an inventor's partner. Below are ${items.length} old US patent filings that look free to use now (the user will confirm each one's status). Fuse them into ONE new product that none of them was on its own, which the builder below can make with today's cheap parts.
+
+${BUILDER}
+
+FILINGS
+${lines}
+
+Reply with ONLY one JSON object, no other text:
+{"name":"a short product name, 1 to 3 words, not a famous brand","one":"one-sentence pitch, max 22 words","how":"how the pieces combine into one product, max 50 words","from":[{"f":"A","takes":"what it borrows from that filing, max 16 words"}],"why":"why the combination beats each one alone, max 30 words","path":"app|assemble|sew|print|outsource","t":"wknd|wks|mos","v1":"the cheapest sellable version 1, max 40 words","cost":"$ rough unit cost","price":"$ retail","test":"a 48-hour test of whether people want it, max 35 words","risk":"the biggest reason it could fail, max 25 words"}
+Be concrete and honest. If the filings don't combine well, say so in "why" and keep the idea modest.`;
+  const btn=$('spliceBtn'); btn.disabled=true; $('spliceCount').textContent=isFree()?'Waiting for Claude\'s reply…':'Splicing…';
+  try{
+    const r=await aiJson('splice:'+items.map(p=>p.appNo).sort().join('+'),prompt,{max:1800,temp:0.7,title:'Splice '+items.length+' filings'},'object');
+    splices.unshift({id:Date.now().toString(36),at:new Date().toISOString().slice(0,10),model:engineLabel(),
+      src:items.map((p,i)=>({f:L[i],appNo:p.appNo,title:p.title,url:googleUrl(p)})),
+      r:{name:str(r.name,40)||'Untitled',one:str(r.one,200),how:str(r.how,400),why:str(r.why,260),v1:str(r.v1,320),cost:str(r.cost,24),price:str(r.price,24),test:str(r.test,300),risk:str(r.risk,220),
+        path:PATHS[r.path]?r.path:'assemble',t:TIMES[r.t]?r.t:'mos',from:(Array.isArray(r.from)?r.from:[]).slice(0,3).map(x=>({f:str(x.f,2).toUpperCase(),takes:str(x.takes,140)}))}});
+    splices=splices.slice(0,20); save(LS.splice,splices);
+    picks.clear(); renderShortlist(); renderSplices(); window.scrollTo(0,0);
+  }catch(err){ $('spliceCount').textContent=aiErrText(err)||(picks.size+' picked'); }
+  btn.disabled=picks.size<2;
+}
+function renderSplices(){
+  $('splices').innerHTML=splices.map(s=>{
+    const r=s.r, src=new Map(s.src.map(x=>[x.f,x]));
+    return '<article class="splice"><h4>'+esc(r.name)+'</h4><p class="one">'+esc(r.one)+'</p>'
+      +'<div class="tags" style="margin-top:8px"><span class="tag path">'+esc(PATHS[r.path])+', '+esc(TIMES[r.t])+'</span><span class="tag">Spliced '+esc(s.at)+' with '+esc(s.model)+'</span></div>'
+      +(r.how?'<div class="field"><b>How it fits together</b>'+esc(r.how)+'</div>':'')
+      +'<ul class="from">'+s.src.map(x=>{ const t=(r.from.find(f=>f.f===x.f)||{}).takes; return '<li><b>'+esc(x.f)+'.</b> <a href="'+esc(safeUrl(x.url))+'" target="_blank" rel="noopener">'+esc(x.title)+'</a>'+(t?'<br>'+esc(t):'')+'</li>'; }).join('')+'</ul>'
+      +(r.why?'<div class="field"><b>Why the combination</b>'+esc(r.why)+'</div>':'')
+      +(r.v1?'<div class="field"><b>Version 1</b>'+esc(r.v1)+'</div>':'')
+      +(r.cost||r.price?'<div class="money"><div><b>Unit cost</b>'+esc(r.cost||'?')+'</div><div><b>Sell at</b>'+esc(r.price||'?')+'</div></div>':'')
+      +(r.test?'<div class="field first"><b>48-hour test</b>'+esc(r.test)+'</div>':'')
+      +(r.risk?'<div class="field kill"><b>Biggest risk</b>'+esc(r.risk)+'</div>':'')
+      +'<p class="statusnote warn" style="margin-top:10px">Confirm each source filing\'s legal status and family on Google Patents before you build.</p>'
+      +'<div class="cardactions"><button class="btn small ghost" data-act="splice-del" data-id="'+esc(s.id)+'">Delete</button></div></article>';
+  }).join('');
+}
+
+/* ---------- new actions ---------- */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-act]'); if(!t) return;
+  const act=t.dataset.act, id=t.dataset.id;
+  if(act==='tech'){ const k=t.dataset.tech; if(eraTech.has(k)) eraTech.delete(k); else eraTech.add(k); renderTech(); }
+  else if(act==='era') runEra();
+  else if(act==='era-term'){ const k=t.dataset.term, off=new Set(dig.off||[]); if(off.has(k)) off.delete(k); else off.add(k); dig.off=[...off]; save(LS.dig,dig); renderEra(); }
+  else if(act==='era-sweep') eraSweep();
+  else if(act==='era-clear'){ dig={wish:'',tech:[],terms:[],off:[],note:'',active:false}; save(LS.dig,dig); eraTech.clear(); $('wish').value=''; $('eraStatus').textContent=''; renderTech(); renderEra(); }
+  else if(act==='echoes') showEchoes();
+  else if(act==='echo-read') readEchoes();
+  else if(act==='ghost') openGhost(id);
+  else if(act==='ghost-close'){ $('ghost').close(); }
+  else if(act==='ghost-send') ghostSend($('ghostIn').value);
+  else if(act==='ghost-starter') ghostSend(STARTERS[+t.dataset.i]);
+  else if(act==='ghost-copy') ghostCopy(t);
+  else if(act==='splice') runSplice();
+  else if(act==='splice-del'){ if(!confirm('Delete this splice?')) return; splices=splices.filter(s=>s.id!==id); save(LS.splice,splices); renderSplices(); }
+  else if(act==='remove'){ picks.delete(id); renderSpliceBar(); }
+  else if(act==='import-key'){ const k=foreignKey(); if(k){ settings.orKey=k; $('orKey').value=k; save(LS.set,settings); $('setStatus').textContent='Copied the key from your other app.'; applyScoringUI(); } }
+  else if(act==='relay-copy') relayCopy(t);
+  else if(act==='relay-use') relayUse();
+  else if(act==='relay-cancel') relayEnd(null);
+});
+$('relay').addEventListener('close',()=>{ if(relayState) relayEnd(null); });
+$('ghost').addEventListener('close',()=>{ ghostId=null; });
+$('ghostIn').addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); ghostSend($('ghostIn').value); } });
+$('wish').value=dig.wish||'';
+
 /* ================= events ================= */
 function saveSettings(){
   settings.pvKey=$('pvKey').value.trim();
   settings.claudeKey=$('claudeKey').value.trim();
   settings.model=MODELS[$('model').value]?$('model').value:DEFAULT_MODEL;
+  settings.orKey=$('orKey').value.trim();
+  settings.orModel=$('orModel').value||'auto-free';
+  const cap=parseFloat($('cap').value); settings.cap=isFinite(cap)&&cap>=0?cap:5;
+  renderSpend(); applyScoringUI();
   save(LS.set,settings);
   renderEstimate();
   $('setStatus').textContent='Saved.';
@@ -1229,7 +1901,7 @@ document.addEventListener('click',e=>{
   else if(act==='save-settings') saveSettings();
   else if(act==='export-json') download('lapsehunter-shortlist.json','application/json',JSON.stringify(shortlist,null,2));
   else if(act==='export-csv') exportCsv();
-  else if(act==='reset-spend'){ settings.spent=0; save(LS.set,settings); renderSpend(); $('setStatus').textContent='Spend meter reset.'; }
+  else if(act==='reset-spend'){ settings.spent=0; settings.month={m:monthKey(),t:0}; save(LS.set,settings); renderSpend(); $('setStatus').textContent='Spend meter reset.'; }
   else if(act==='reset-seen'){
     if(!confirm('Forget which titles were already scored? The next sweep re-scores them.')) return;
     seen=new Set(); pool=[]; pending=[]; offsets={}; persist(); renderResults(); renderPaste();
@@ -1238,7 +1910,9 @@ document.addEventListener('click',e=>{
   else if(act==='clear-all'){
     if(!confirm('Erase keys, shortlist and sweep history from this device?')) return;
     Object.values(LS).forEach(k=>{ try{ localStorage.removeItem(k); }catch(e){} });
-    settings={pvKey:'',claudeKey:'',model:DEFAULT_MODEL,spent:0,scoring:'free'}; shortlist=[]; seen=new Set(); pool=[]; pending=[]; offsets={};
+    try{ localStorage.removeItem('lh_models'); }catch(e){}
+    settings={pvKey:'',claudeKey:'',model:DEFAULT_MODEL,spent:0,scoring:'free',engine:'paste',orKey:'',orModel:'auto-free',cap:5,month:{m:'',t:0}}; shortlist=[]; splices=[]; aiCache={};
+    $('orKey').value=''; $('cap').value=5; renderSplices(); seen=new Set(); pool=[]; pending=[]; offsets={};
     $('pvKey').value=''; $('claudeKey').value=''; renderModelSelect(); renderSpend(); renderResults(); applyScoringUI();
     $('setStatus').textContent='Everything erased.';
   }
@@ -1250,11 +1924,13 @@ document.addEventListener('change',e=>{
     if(w){ w.notes=el.value; save(LS.list,shortlist); }
   }
   else if(el.id==='topN'||el.id==='showNo'||el.id==='weekendOnly') renderResults();
-  else if(el.name==='scoring'){ settings.scoring=el.value==='api'?'api':'free'; save(LS.set,settings); applyScoringUI(); renderResults(); }
+  else if(el.name==='engine'){ settings.engine=['paste','or','api'].includes(el.value)?el.value:'paste'; if(settings.engine!=='or') settings.scoring=settings.engine==='api'?'api':'free'; save(LS.set,settings); applyScoringUI(); renderResults(); }
+  else if(el.id==='orModel'){ settings.orModel=el.value||'auto-free'; save(LS.set,settings); renderEstimate(); }
+  else if(el.matches('[data-pick]')) togglePick(el.dataset.pick,el.checked);
   else if(el.id==='model'){ if(MODELS[el.value]){ settings.model=el.value; save(LS.set,settings); } renderEstimate(); }
   else if(el.id==='depth') renderEstimate();
 });
-document.addEventListener('input',e=>{ if(e.target.id==='extraKw') renderEstimate(); });
+document.addEventListener('input',e=>{ if(e.target.id==='extraKw'){ renderEstimate(); if(!e.target.value.trim()&&dig.active){ dig.active=false; save(LS.dig,dig); } } });
 window.addEventListener('beforeunload',e=>{ if(running||sheetsRunning){ e.preventDefault(); e.returnValue=''; } });
 
 /* ================= boot ================= */
@@ -1263,6 +1939,9 @@ shortlist.forEach(p=>{ p.busy=false; if(p.filed) p.cls=classify(p); });
 pending.forEach(p=>{ if(p.filed) p.cls=classify(p); });
 $('pvKey').value=settings.pvKey||'';
 $('claudeKey').value=settings.claudeKey||'';
+$('orKey').value=settings.orKey||'';
+$('cap').value=settings.cap!=null?settings.cap:5;
+fillOrSelect(); renderTech(); renderEra(); renderSplices();
 renderModelSelect(); renderSpend(); renderModes(); renderLenses(); renderResults(); applyScoringUI();
 </script>
 </body>
